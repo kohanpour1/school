@@ -17,11 +17,11 @@ jobs:
           set -euo pipefail
           mkdir -p app/src/main/java/ir/boshra/school app/src/main/assets/www
 
-          # MainActivity: prefer committed file with SmsBridge, else ma*.b64
+          # MainActivity: prefer committed with SmsBridge, else ma00-ma10.b64 only
           if [ -s app/src/main/java/ir/boshra/school/MainActivity.kt ] && grep -q SmsBridge app/src/main/java/ir/boshra/school/MainActivity.kt; then
             echo "Using committed MainActivity.kt"
           elif ls ma00.b64 >/dev/null 2>&1; then
-            cat $(ls ma*.b64 | sort) | tr -d '\n' | base64 -d > app/src/main/java/ir/boshra/school/MainActivity.kt
+            cat $(ls ma[0-9][0-9].b64 | sort) | tr -d '\n' | base64 -d > app/src/main/java/ir/boshra/school/MainActivity.kt
             echo "Assembled MainActivity from ma*.b64"
           else
             echo "ERROR: MainActivity.kt missing"; exit 1
@@ -30,7 +30,7 @@ jobs:
           grep -q "SKU_ADMIN" app/src/main/java/ir/boshra/school/MainActivity.kt
           wc -c app/src/main/java/ir/boshra/school/MainActivity.kt
 
-          # Web: prefer web/w00-w13, else idx*.b64 gzip
+          # Web: prefer complete web/w00-w13, else idx00-idx14.b64 gzip
           if [ -f web/w00.txt ] && [ -f web/w13.txt ]; then
             : > app/src/main/assets/www/index.html
             for i in $(seq -w 0 13); do
@@ -40,7 +40,7 @@ jobs:
             done
             echo "Assembled index from web/w*.txt"
           elif ls idx00.b64 >/dev/null 2>&1; then
-            cat $(ls idx*.b64 | sort) | tr -d '\n' | base64 -d | gunzip > app/src/main/assets/www/index.html
+            cat $(ls idx[0-9][0-9].b64 | sort) | tr -d '\n' | base64 -d | gunzip > app/src/main/assets/www/index.html
             echo "Assembled index from idx*.b64"
           else
             echo "ERROR: no web payload"; exit 1
