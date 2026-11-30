@@ -46,6 +46,9 @@ label{display:block;font-size:.8rem;color:#64748b;margin-bottom:4px}
 .stat .l{font-size:.7rem;color:#64748b}
 .kb-pad{padding-bottom:280px}
 @media(max-height:500px){.kb-pad{padding-bottom:180px}}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0}
+.chk input{width:18px;height:18px;min-height:18px}
+.absent-card{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px;margin-bottom:8px}
 </style>
 </head>
 <body>
