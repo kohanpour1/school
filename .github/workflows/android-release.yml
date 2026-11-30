@@ -16,27 +16,33 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p app/src/main/java/ir/boshra/school app/src/main/assets/www
-          if [ ! -s app/src/main/java/ir/boshra/school/MainActivity.kt ]; then
-            echo "ERROR: MainActivity.kt missing"; exit 1
-          fi
+
+          # MainActivity from numbered base64 parts only (ma00-ma10)
+          : > /tmp/ma.b64
+          for i in $(seq -w 0 10); do
+            f="ma${i}.b64"
+            if [ ! -s "$f" ]; then echo "ERROR missing $f"; exit 1; fi
+            tr -d '\n' < "$f" >> /tmp/ma.b64
+          done
+          base64 -d /tmp/ma.b64 > app/src/main/java/ir/boshra/school/MainActivity.kt
           grep -q "SmsBridge" app/src/main/java/ir/boshra/school/MainActivity.kt
           grep -q "SKU_ADMIN" app/src/main/java/ir/boshra/school/MainActivity.kt
-          : > app/src/main/assets/www/index.html
-          for i in $(seq -w 0 13); do
-            f="web/w${i}.txt"
+          wc -c app/src/main/java/ir/boshra/school/MainActivity.kt
+
+          # Web index from gzip base64 parts idx00-idx14
+          : > /tmp/idx.b64
+          for i in $(seq -w 0 14); do
+            f="idx${i}.b64"
             if [ ! -s "$f" ]; then echo "ERROR missing $f"; exit 1; fi
-            cat "$f" >> app/src/main/assets/www/index.html
+            tr -d '\n' < "$f" >> /tmp/idx.b64
           done
+          base64 -d /tmp/idx.b64 | gunzip > app/src/main/assets/www/index.html
           grep -q 'const VER="1.6.5"' app/src/main/assets/www/index.html
           grep -q "sendSms" app/src/main/assets/www/index.html
           grep -q "viewSrv" app/src/main/assets/www/index.html
           BYTES=$(wc -c < app/src/main/assets/www/index.html)
           echo "index bytes $BYTES"
           if [ "$BYTES" -lt 45000 ]; then echo "index too small"; exit 1; fi
-          mkdir -p server/public server-vps/public server-local/public
-          cp app/src/main/assets/www/index.html server/public/index.html
-          cp app/src/main/assets/www/index.html server-vps/public/index.html || true
-          cp app/src/main/assets/www/index.html server-local/public/index.html || true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -102,15 +108,7 @@ jobs:
           tag_name: v1.6.5
           name: مدیریت کلاس بشری ۱.۶.۵
           body: |
-            نسخه ۱.۶.۵
-            - پیامک انبوه sms.ir به‌جای ایتا (کلید و lineNumber در ادمین)
-            - تب سرور (VPS + محلی) برای همه نقش‌ها
-            - گزارش غیبت پایه/کلاس/نوبت اول/دوم/سال
-            - پیامک غیبت و اولیا با مشخصات مدرسه و دانش‌آموز
-            - شماره همراه والد
-            - بهبود کیبورد و هدر زیر نوار وضعیت
-            - آیکون ساده بنفش
-            - سورس سرور VPS و محلی
+            نسخه ۱.۶.۵ — پیامک sms.ir، تب سرور، گزارش غیبت، شماره همراه
           files: Boshra-School-v1.6.5-release.apk
           draft: false
           prerelease: false
