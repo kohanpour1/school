@@ -16,17 +16,35 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p app/src/main/java/ir/boshra/school app/src/main/assets/www
-          if [ ! -s app/src/main/java/ir/boshra/school/MainActivity.kt ]; then
+
+          # MainActivity: prefer committed file with SmsBridge, else ma*.b64
+          if [ -s app/src/main/java/ir/boshra/school/MainActivity.kt ] && grep -q SmsBridge app/src/main/java/ir/boshra/school/MainActivity.kt; then
+            echo "Using committed MainActivity.kt"
+          elif ls ma00.b64 >/dev/null 2>&1; then
+            cat $(ls ma*.b64 | sort) | tr -d '\n' | base64 -d > app/src/main/java/ir/boshra/school/MainActivity.kt
+            echo "Assembled MainActivity from ma*.b64"
+          else
             echo "ERROR: MainActivity.kt missing"; exit 1
           fi
           grep -q "SmsBridge" app/src/main/java/ir/boshra/school/MainActivity.kt
           grep -q "SKU_ADMIN" app/src/main/java/ir/boshra/school/MainActivity.kt
-          : > app/src/main/assets/www/index.html
-          for i in $(seq -w 0 13); do
-            f="web/w${i}.txt"
-            if [ ! -s "$f" ]; then echo "ERROR missing $f"; exit 1; fi
-            cat "$f" >> app/src/main/assets/www/index.html
-          done
+          wc -c app/src/main/java/ir/boshra/school/MainActivity.kt
+
+          # Web: prefer web/w00-w13, else idx*.b64 gzip
+          if [ -f web/w00.txt ] && [ -f web/w13.txt ]; then
+            : > app/src/main/assets/www/index.html
+            for i in $(seq -w 0 13); do
+              f="web/w${i}.txt"
+              if [ ! -s "$f" ]; then echo "ERROR missing $f"; exit 1; fi
+              cat "$f" >> app/src/main/assets/www/index.html
+            done
+            echo "Assembled index from web/w*.txt"
+          elif ls idx00.b64 >/dev/null 2>&1; then
+            cat $(ls idx*.b64 | sort) | tr -d '\n' | base64 -d | gunzip > app/src/main/assets/www/index.html
+            echo "Assembled index from idx*.b64"
+          else
+            echo "ERROR: no web payload"; exit 1
+          fi
           grep -q 'const VER="1.6.5"' app/src/main/assets/www/index.html
           grep -q "sendSms" app/src/main/assets/www/index.html
           grep -q "viewSrv" app/src/main/assets/www/index.html
