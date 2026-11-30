@@ -16,48 +16,25 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p app/src/main/java/ir/boshra/school app/src/main/assets/www
-
-          # Prefer numbered ma00-ma10 b64
-          if [ -s ma00.b64 ]; then
-            : > /tmp/ma.b64
-            for i in $(seq -w 0 10); do
-              f="ma${i}.b64"
-              test -s "$f" || { echo "ERROR missing $f"; exit 1; }
-              tr -d '\n' < "$f" >> /tmp/ma.b64
-            done
-            base64 -d /tmp/ma.b64 > app/src/main/java/ir/boshra/school/MainActivity.kt
+          if [ ! -s app/src/main/java/ir/boshra/school/MainActivity.kt ]; then
+            echo "ERROR: MainActivity.kt missing"; exit 1
           fi
-          if ! grep -q "SmsBridge" app/src/main/java/ir/boshra/school/MainActivity.kt 2>/dev/null; then
-            echo "ERROR: MainActivity without SmsBridge"; exit 1
-          fi
+          grep -q "SmsBridge" app/src/main/java/ir/boshra/school/MainActivity.kt
           grep -q "SKU_ADMIN" app/src/main/java/ir/boshra/school/MainActivity.kt
-          wc -c app/src/main/java/ir/boshra/school/MainActivity.kt
-
-          # Prefer web/ plain text chunks (reliable)
-          if [ -s web/w00.txt ]; then
-            : > app/src/main/assets/www/index.html
-            for i in $(seq -w 0 13); do
-              f="web/w${i}.txt"
-              test -s "$f" || { echo "ERROR missing $f"; exit 1; }
-              cat "$f" >> app/src/main/assets/www/index.html
-            done
-          elif [ -s idx00.b64 ]; then
-            : > /tmp/idx.b64
-            for i in $(seq -w 0 14); do
-              f="idx${i}.b64"
-              test -s "$f" || { echo "ERROR missing $f"; exit 1; }
-              tr -d '\n' < "$f" >> /tmp/idx.b64
-            done
-            base64 -d /tmp/idx.b64 | gunzip > app/src/main/assets/www/index.html
-          else
-            echo "ERROR: no web source"; exit 1
-          fi
+          : > app/src/main/assets/www/index.html
+          for i in $(seq -w 0 13); do
+            f="web/w${i}.txt"
+            if [ ! -s "$f" ]; then echo "ERROR missing $f"; exit 1; fi
+            cat "$f" >> app/src/main/assets/www/index.html
+          done
           grep -q 'const VER="1.6.5"' app/src/main/assets/www/index.html
           grep -q "sendSms" app/src/main/assets/www/index.html
           grep -q "viewSrv" app/src/main/assets/www/index.html
           BYTES=$(wc -c < app/src/main/assets/www/index.html)
           echo "index bytes $BYTES"
           if [ "$BYTES" -lt 45000 ]; then echo "index too small"; exit 1; fi
+          mkdir -p server/public
+          cp app/src/main/assets/www/index.html server/public/index.html || true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -123,7 +100,13 @@ jobs:
           tag_name: v1.6.5
           name: مدیریت کلاس بشری ۱.۶.۵
           body: |
-            نسخه ۱.۶.۵ — پیامک sms.ir، تب سرور، گزارش غیبت، شماره همراه
+            نسخه ۱.۶.۵
+            - پیامک انبوه sms.ir (جایگزین ایتا)
+            - تب سرور/VPS برای همه نقش‌ها
+            - گزارش غیبت بر اساس پایه/کلاس/ترم
+            - شماره همراه به جای شناسه ایتا
+            - حساب پشتیبان مخفی برای بازیابی رمز
+            - فیکس کیبورد و padding هدر
           files: Boshra-School-v1.6.5-release.apk
           draft: false
           prerelease: false
