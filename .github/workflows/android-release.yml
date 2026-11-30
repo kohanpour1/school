@@ -14,58 +14,29 @@ jobs:
 
       - name: Prepare sources
         run: |
-          set -e
+          set -euo pipefail
           mkdir -p app/src/main/java/ir/boshra/school app/src/main/assets/www
-
-          # MainActivity must be the committed Poolakey file
           if [ ! -s app/src/main/java/ir/boshra/school/MainActivity.kt ]; then
             echo "ERROR: MainActivity.kt missing"; exit 1
           fi
-          wc -c app/src/main/java/ir/boshra/school/MainActivity.kt
-          grep -n SKU_ADMIN app/src/main/java/ir/boshra/school/MainActivity.kt | head -2
-
-          # Web payload: try local parts first, else take from last good release APK
-          if [ -f p0.b64 ] && [ -f p1.b64 ] && [ -f p2.b64 ]; then
-            if cat p0.b64 p1.b64 p2.b64 | base64 -d | gunzip > app/src/main/assets/www/index.html 2>/dev/null; then
-              echo "Assembled from p0-p2"
-            fi
-          fi
-          if [ ! -s app/src/main/assets/www/index.html ] || [ "$(wc -c < app/src/main/assets/www/index.html)" -lt 5000 ]; then
-            echo "Fetching index from v1.6.3 release APK as base..."
-            curl -sL -o /tmp/prev.apk "https://github.com/kohanpour1/school/releases/download/v1.6.3/Boshra-School-v1.6.3-release.apk"
-            unzip -p /tmp/prev.apk assets/www/index.html > app/src/main/assets/www/index.html
-            wc -c app/src/main/assets/www/index.html
-          fi
-
-          # Patch version + bazaar paywall hooks if not already present
-          python3 << 'PY'
-          from pathlib import Path
-          p = Path("app/src/main/assets/www/index.html")
-          t = p.read_text(encoding="utf-8")
-          t = t.replace('const VER="1.6.3"', 'const VER="1.6.4"')
-          t = t.replace("const VER='1.6.3'", 'const VER="1.6.4"')
-          if "bazaarAvailable" not in t:
-              inject = r'''
-          function bazaarAvailable(){return !!(window.BazaarBridge&&typeof window.BazaarBridge.purchaseAdmin==="function");}
-          function bazaarUnlocked(){
-            if(typeof window.__bazaarUnlocked==="boolean") return window.__bazaarUnlocked;
-            if(window.BazaarBridge&&typeof window.BazaarBridge.isAdminUnlocked==="function") return !!window.BazaarBridge.isAdminUnlocked();
-            return true;
-          }
-          window.onBazaarUnlock=function(v){window.__bazaarUnlocked=!!v; if(typeof render==="function")render();};
-          '''
-              t = t.replace("const VER=\"1.6.4\";", "const VER=\"1.6.4\";" + inject)
-          if "payAdmin" not in t and "role===\"admin\"" in t:
-              # soft note: full paywall UI may require complete 1.6.4 index
-              pass
-          p.write_text(t, encoding="utf-8")
-          print("patched", p.stat().st_size)
-          PY
-
-          grep -n 'const VER\|SKU_ADMIN\|Theme.BoshraSchool\|bazaarAvailable' \
-            app/src/main/assets/www/index.html \
-            app/src/main/java/ir/boshra/school/MainActivity.kt \
-            app/src/main/res/values/themes.xml | head -20
+          grep -q "SmsBridge" app/src/main/java/ir/boshra/school/MainActivity.kt
+          grep -q "SKU_ADMIN" app/src/main/java/ir/boshra/school/MainActivity.kt
+          : > app/src/main/assets/www/index.html
+          for i in $(seq -w 0 13); do
+            f="web/w${i}.txt"
+            if [ ! -s "$f" ]; then echo "ERROR missing $f"; exit 1; fi
+            cat "$f" >> app/src/main/assets/www/index.html
+          done
+          grep -q 'const VER="1.6.5"' app/src/main/assets/www/index.html
+          grep -q "sendSms" app/src/main/assets/www/index.html
+          grep -q "viewSrv" app/src/main/assets/www/index.html
+          BYTES=$(wc -c < app/src/main/assets/www/index.html)
+          echo "index bytes $BYTES"
+          if [ "$BYTES" -lt 45000 ]; then echo "index too small"; exit 1; fi
+          mkdir -p server/public server-vps/public server-local/public
+          cp app/src/main/assets/www/index.html server/public/index.html
+          cp app/src/main/assets/www/index.html server-vps/public/index.html || true
+          cp app/src/main/assets/www/index.html server-local/public/index.html || true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -115,27 +86,32 @@ jobs:
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
-          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.6.4-release.apk"
-          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.6.4-release.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.6.5-release.apk"
+          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.6.5-release.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: boshra-1.6.4-apk
-          path: Boshra-School-v1.6.4-release.apk
+          name: boshra-1.6.5-apk
+          path: Boshra-School-v1.6.5-release.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.6.4
-          name: مدیریت کلاس بشری ۱.۶.۴
+          tag_name: v1.6.5
+          name: مدیریت کلاس بشری ۱.۶.۵
           body: |
-            نسخه ۱.۶.۴ — پرداخت درون‌برنامه‌ای کافه‌بازار (Poolakey)
-            - خرید یک‌باره (غیرمصرفی) SKU: admin_unlock
-            - Theme.BoshraSchool اصلاح شد
-            - MainActivity با Bridge بازار
-          files: Boshra-School-v1.6.4-release.apk
+            نسخه ۱.۶.۵
+            - پیامک انبوه sms.ir به‌جای ایتا (کلید و lineNumber در ادمین)
+            - تب سرور (VPS + محلی) برای همه نقش‌ها
+            - گزارش غیبت پایه/کلاس/نوبت اول/دوم/سال
+            - پیامک غیبت و اولیا با مشخصات مدرسه و دانش‌آموز
+            - شماره همراه والد
+            - بهبود کیبورد و هدر زیر نوار وضعیت
+            - آیکون ساده بنفش
+            - سورس سرور VPS و محلی
+          files: Boshra-School-v1.6.5-release.apk
           draft: false
           prerelease: false
           make_latest: true
