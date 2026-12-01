@@ -17,7 +17,6 @@ jobs:
           set -euo pipefail
           mkdir -p app/src/main/java/ir/boshra/school app/src/main/assets/www
 
-          # MainActivity: prefer committed with SmsBridge, else ma00-ma10.b64 only
           if [ -s app/src/main/java/ir/boshra/school/MainActivity.kt ] && grep -q SmsBridge app/src/main/java/ir/boshra/school/MainActivity.kt; then
             echo "Using committed MainActivity.kt"
           elif ls ma00.b64 >/dev/null 2>&1; then
@@ -30,10 +29,9 @@ jobs:
           grep -q "SKU_ADMIN" app/src/main/java/ir/boshra/school/MainActivity.kt
           wc -c app/src/main/java/ir/boshra/school/MainActivity.kt
 
-          # Web: prefer complete web/w00-w13, else idx00-idx14.b64 gzip
-          if [ -f web/w00.txt ] && [ -f web/w13.txt ]; then
+          if [ -f web/w00.txt ] && [ -f web/w14.txt ]; then
             : > app/src/main/assets/www/index.html
-            for i in $(seq -w 0 13); do
+            for i in $(seq -w 0 14); do
               f="web/w${i}.txt"
               if [ ! -s "$f" ]; then echo "ERROR missing $f"; exit 1; fi
               cat "$f" >> app/src/main/assets/www/index.html
@@ -45,9 +43,10 @@ jobs:
           else
             echo "ERROR: no web payload"; exit 1
           fi
-          grep -q 'const VER="1.6.5"' app/src/main/assets/www/index.html
+          grep -q 'const VER="1.6.6"' app/src/main/assets/www/index.html
           grep -q "sendSms" app/src/main/assets/www/index.html
           grep -q "viewSrv" app/src/main/assets/www/index.html
+          grep -q "OWNER_U" app/src/main/assets/www/index.html
           BYTES=$(wc -c < app/src/main/assets/www/index.html)
           echo "index bytes $BYTES"
           if [ "$BYTES" -lt 45000 ]; then echo "index too small"; exit 1; fi
@@ -102,30 +101,28 @@ jobs:
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
-          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.6.5-release.apk"
-          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.6.5-release.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.6.6-release.apk"
+          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.6.6-release.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: boshra-1.6.5-apk
-          path: Boshra-School-v1.6.5-release.apk
+          name: boshra-1.6.6-apk
+          path: Boshra-School-v1.6.6-release.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.6.5
-          name: مدیریت کلاس بشری ۱.۶.۵
+          tag_name: v1.6.6
+          name: مدیریت کلاس بشری ۱.۶.۶
           body: |
-            نسخه ۱.۶.۵
-            - پیامک انبوه sms.ir (جایگزین ایتا)
-            - تب سرور/VPS برای همه نقش‌ها
-            - گزارش غیبت بر اساس پایه/کلاس/ترم
-            - شماره همراه به جای شناسه ایتا
-            - حساب پشتیبان مخفی برای بازیابی رمز
-            - فیکس کیبورد و padding هدر
-          files: Boshra-School-v1.6.5-release.apk
+            نسخه ۱.۶.۶
+            - حساب مالک kohanpour با دسترسی کامل
+            - پرداخت فقط هنگام ورود به تب ادمین
+            - اصلاح padding و کیبورد و چشم رمز
+            - درس در حضور + اکسل + پیامک sms.ir
+          files: Boshra-School-v1.6.6-release.apk
           draft: false
           prerelease: false
           make_latest: true
