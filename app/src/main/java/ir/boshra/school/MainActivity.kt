@@ -9,6 +9,7 @@ import android.webkit.JavascriptInterface
 import android.widget.FrameLayout
 import org.json.JSONObject
 import java.net.URL
+import java.net.HttpURLConnection
 import android.util.Base64
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -48,16 +49,20 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, true)
         val root = FrameLayout(this)
         webView = WebView(this)
-        root.addView(webView, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT
-        ))
+        root.addView(
+            webView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
         setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            v.setPadding(0, 0, 0, nav.bottom)
             insets
         }
+        ViewCompat.requestApplyInsets(root)
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -208,25 +213,25 @@ class MainActivity : AppCompatActivity() {
                 var code = 0
                 var body = ""
                 try {
-                    val obj = JSONObject(json)
-                    val apiKey = obj.optString("apiKey", "")
-                    val line = obj.optString("lineNumber", "")
-                    val message = obj.optString("message", "")
-                    val mobiles = obj.optJSONArray("mobiles") ?: org.json.JSONArray()
-                    val url = URL("https://api.sms.ir/v1/send/bulk")
-                    val conn = url.openConnection() as java.net.HttpURLConnection
+                    val req = JSONObject(json)
+                    val conn = URL("https://api.sms.ir/v1/send/bulk").openConnection() as HttpURLConnection
                     conn.requestMethod = "POST"
-                    conn.setRequestProperty("Content-Type", "application/json")
-                    conn.setRequestProperty("Accept", "application/json")
-                    conn.setRequestProperty("x-api-key", apiKey)
+                    conn.connectTimeout = 20000
+                    conn.readTimeout = 20000
                     conn.doOutput = true
-                    val payload = JSONObject()
-                    payload.put("lineNumber", line)
-                    payload.put("messageText", message)
-                    payload.put("mobiles", mobiles)
-                    conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+                    conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    conn.setRequestProperty("Accept", "application/json")
+                    conn.setRequestProperty("X-API-KEY", req.optString("apiKey"))
+                    val out = JSONObject()
+                    out.put("lineNumber", req.optLong("lineNumber"))
+                    out.put("messageText", req.optString("messageText"))
+                    out.put("mobiles", req.getJSONArray("mobiles"))
+                    out.put("sendDateTime", JSONObject.NULL)
+                    conn.outputStream.use { it.write(out.toString().toByteArray(Charsets.UTF_8)) }
                     code = conn.responseCode
-                    body = (if (code in 200..299) conn.inputStream else conn.errorStream).bufferedReader().readText()
+                    val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                    body = stream?.bufferedReader(Charsets.UTF_8)?.readText() ?: ""
+                    conn.disconnect()
                 } catch (e: Exception) {
                     code = 0
                     body = JSONObject().put("status", 0).put("message", e.message ?: "network").toString()
@@ -235,27 +240,6 @@ class MainActivity : AppCompatActivity() {
                 val js = "window.__smsDone&&window.__smsDone($code,'$b64')"
                 webView.post { webView.evaluateJavascript(js, null) }
             }.start()
-        }
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != 1001) return
-        val result = if (resultCode == Activity.RESULT_OK && data != null) {
-            WebChromeClient.FileChooserParams.parseResult(resultCode, data)
-        } else null
-        filePathCallback?.onReceiveValue(result)
-        filePathCallback = null
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (this::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            @Suppress("DEPRECATION")
-            super.onBackPressed()
         }
     }
 
