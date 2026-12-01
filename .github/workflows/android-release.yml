@@ -29,9 +29,10 @@ jobs:
           grep -q "SKU_ADMIN" app/src/main/java/ir/boshra/school/MainActivity.kt
           wc -c app/src/main/java/ir/boshra/school/MainActivity.kt
 
-          if [ -s index.html ] && grep -q 'VER="1.6.6"' index.html && [ $(wc -c < index.html) -gt 45000 ]; then
-            cp index.html app/src/main/assets/www/index.html
-            echo "Using committed root index.html"
+          # Prefer full committed index if present and large
+          if [ -f full_index.html ] && [ $(wc -c < full_index.html) -gt 50000 ]; then
+            cp full_index.html app/src/main/assets/www/index.html
+            echo "Using committed full_index.html"
           elif [ -f web/w00.txt ] && [ -f web/w14.txt ]; then
             : > app/src/main/assets/www/index.html
             for i in $(seq -w 0 14); do
@@ -46,8 +47,10 @@ jobs:
           else
             echo "ERROR: no web payload"; exit 1
           fi
-          grep -q 'VER="1.6.6"' app/src/main/assets/www/index.html
-          grep -q "sendSms\|SmsBridge\|OWNER_U" app/src/main/assets/www/index.html || true
+          grep -q 'const VER="1.6.6"' app/src/main/assets/www/index.html
+          grep -q "sendSms" app/src/main/assets/www/index.html
+          grep -q "viewSrv" app/src/main/assets/www/index.html
+          grep -q "OWNER_U" app/src/main/assets/www/index.html
           BYTES=$(wc -c < app/src/main/assets/www/index.html)
           echo "index bytes $BYTES"
           if [ "$BYTES" -lt 45000 ]; then echo "index too small"; exit 1; fi
