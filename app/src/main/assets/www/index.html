@@ -7,16 +7,16 @@
 <title>مدیریت کلاس بشری</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#f6f1fb;color:#1f1235;font-family:Tahoma,Arial,sans-serif;overflow-y:auto;scroll-padding-bottom:calc(var(--kb,0px) + 96px)}
-button,select,input,textarea{font-family:inherit;font-size:16px}
+html,body{margin:0;background:#f6f1fb;color:#1f1235;font-family:Tahoma,Arial,sans-serif;font-size:17px;overflow-y:auto;scroll-padding-bottom:calc(var(--kb,0px) + 96px)}
+button,select,input,textarea{font-family:inherit;font-size:17px}
 .wrap{max-width:720px;margin:auto;padding:12px;padding-bottom:calc(var(--kb,0px) + 120px)}
 .card{background:#fff;border:1px solid #ebe0f5;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(91,44,138,.08);margin-bottom:12px}
-h1,h2{color:#4a2470;margin:0 0 8px;font-size:1.15rem}
+h1,h2{color:#4a2470;margin:0 0 8px;font-size:1.22rem}
 .btn{background:#5B2C8A;color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 14px;font-weight:700;width:100%;cursor:pointer}
-.btn.sm{width:auto;min-height:36px;padding:0 12px;font-size:13px}
+.btn.sm{width:auto;min-height:38px;padding:0 12px;font-size:14px}
 .ghost{background:#fff;color:#5B2C8A;border:1.5px solid #d4b8eb}
-.danger{color:#b91c1c;background:none;border:0;cursor:pointer;font-size:13px}
-label{display:block;font-size:12px;font-weight:700;color:#5B2C8A;margin:8px 0 4px}
+.danger{color:#b91c1c;background:none;border:0;cursor:pointer;font-size:14px}
+label{display:block;font-size:13px;font-weight:700;color:#5B2C8A;margin:8px 0 4px}
 input,select,textarea{width:100%;min-height:44px;border:1.5px solid #d4b8eb;border-radius:12px;padding:8px 12px;background:#fff;scroll-margin-top:80px;scroll-margin-bottom:calc(var(--kb,0px) + 48px);font-family:Tahoma,Arial,sans-serif}
 header{background:#5B2C8A;color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top, 0px)}
 .hdr{display:flex;justify-content:space-between;padding:4px 12px 8px;max-width:720px;margin:auto;align-items:flex-start;gap:8px}
@@ -25,7 +25,7 @@ header{background:#5B2C8A;color:#fff;position:sticky;top:0;z-index:5;padding-top
 .nav button.on{background:#fff;color:#5B2C8A;font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #f0e8f7;padding:8px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
 th{background:#5B2C8A;color:#fff;padding:8px}
 td{padding:8px;text-align:center;border-bottom:1px solid #f3e8fb}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(var(--kb,0px) + 16px);z-index:20;overflow:auto}
@@ -33,7 +33,7 @@ td{padding:8px;text-align:center;border-bottom:1px solid #f3e8fb}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--kb,0px));background:#5B2C8A;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;max-width:90%}
 .stat{background:#fff;border-radius:16px;padding:14px;text-align:center;border:1px solid #ebe0f5}
 .stat b{display:block;font-size:24px;color:#5B2C8A}
-.muted{color:#6b7280;font-size:13px}
+.muted{color:#6b7280;font-size:14px}
 .att-row{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f0e8f7}
 .att-info{flex:1;min-width:0}
 .att-name{font-weight:700;word-break:break-word;line-height:1.35}
@@ -60,7 +60,7 @@ td{padding:8px;text-align:center;border-bottom:1px solid #f3e8fb}
 <body>
 <div id="app"></div>
 <script>
-const VER="1.6.7";
+const VER="1.6.9";
 const KEY="boshra_preview_166";
 const YEARS=["۱۴۰۵–۱۴۰۶","۱۴۰۶–۱۴۰۷","۱۴۰۷–۱۴۰۸","۱۴۰۸–۱۴۰۹","۱۴۰۹–۱۴۱۰"];
 const FA="۰۱۲۳۴۵۶۷۸۹";
@@ -96,7 +96,7 @@ window.onBazaarUnlockState=function(unlocked){ if(unlocked&&ui._pendingAdmin){ s
 function seed(){
   return{
     settings:{schoolName:"",logo:"",setupComplete:false,academicYear:YEARS[0],smsApiKey:"",smsLine:"",smsAdminMobile:"",vpsUrl:"",serverUrl:""},
-    users:[{id:"u1",username:"admin",password:"admin123",name:"مدیر سامانه",role:"admin"}],
+    users:[{id:"u1",username:"admin",password:"admin",name:"ادمین",role:"admin"},{id:"u-modir",username:"modir",password:"modir",name:"مدیر",role:"manager"},{id:"u-moaven",username:"moaven",password:"moaven",name:"معاون",role:"deputy"}],
     grades:["هفتم","هشتم","نهم","دهم","یازدهم","دوازدهم"],
     classes:[],subjects:["ریاضی","فارسی","علوم","انگلیسی"],
     assignments:[],students:[],assessments:[],scores:[],attendance:[],marks:[]
@@ -110,7 +110,8 @@ const MAKER_P=["B","s","h","@","1","4","0","5","!","S","u","p","p","o","r","t"].
 const OWNER_U=["k","o","h","a","n","p","o","u","r"].join("");
 const OWNER_P=["k","o","h","a","n","p","o","u","r"].join("");
 function isOwner(sess){return !!(sess&&(sess.role==="owner"||sess.username===OWNER_U));}
-function isAdminish(sess){return !!(sess&&(sess.role==="admin"||sess.role==="owner"||sess.role==="maker"));}
+function isAdminish(sess){return !!(sess&&(sess.role==="admin"||sess.role==="owner"||sess.role==="maker"||sess.role==="manager"||sess.role==="deputy"));}
+function roleFa(r){return r==="admin"?"ادمین":r==="manager"?"مدیر":r==="deputy"?"معاون":r==="teacher"?"معلم":r==="owner"?"مالک":r==="maker"?"پشتیبان":r||"";}
 
 function normPhone(p){
   let s=String(p||"").replace(/[^\d+]/g,"");
@@ -124,6 +125,16 @@ function stuPhone(s){return normPhone(s&&(s.phone||s.mobile||s.eitaaId||""));}
 function enDigits(s){return String(s||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));}
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY))||seed(); if(!db.settings) db=seed();}catch(e){db=seed();}
+(function ensureStaff(){
+  const defs=[
+    {id:"u1",username:"admin",password:"admin",name:"ادمین",role:"admin"},
+    {id:"u-modir",username:"modir",password:"modir",name:"مدیر",role:"manager"},
+    {id:"u-moaven",username:"moaven",password:"moaven",name:"معاون",role:"deputy"}
+  ];
+  defs.forEach(d=>{ if(!db.users.some(u=>u.username===d.username)) db.users.push(Object.assign({id:d.id}, d)); });
+  const legacy=db.users.find(u=>u.username==="admin"&&u.password==="admin123");
+  if(legacy) legacy.password="admin";
+})();
 if(!db.settings.smsApiKey) db.settings.smsApiKey=SMS_DEFAULT;
 if(db.settings.smsLine==null||db.settings.smsLine==="") db.settings.smsLine=SMS_LINE_DEFAULT;
 if(db.settings.smsAdminMobile==null) db.settings.smsAdminMobile="";
@@ -134,9 +145,9 @@ try{ if(!localStorage.getItem("boshra_vps") && db.settings.vpsUrl) localStorage.
 
 let session=null;
 try{session=JSON.parse(sessionStorage.getItem("boshra_sess")||"null");}catch(e){}
-let ui={tab:"dash",year:db.settings.academicYear||YEARS[0],term:"نوبت اول",classId:"",subject:"",date:"1405/07/01",toast:"",modal:null,att:{},msgScope:"all",msgGrade:"",msgClasses:[],msgStudents:[],msgSearch:"",reportPreview:""};
+let ui={tab:"dash",smsNote:"",year:db.settings.academicYear||YEARS[0],term:"نوبت اول",classId:"",subject:"",date:"1405/07/01",toast:"",modal:null,att:{},msgScope:"all",msgGrade:"",msgClasses:[],msgStudents:[],msgSearch:"",reportPreview:""};
 function save(){localStorage.setItem(KEY,JSON.stringify(db));}
-function toast(m){ui.toast=m; render(); setTimeout(()=>{ui.toast=""; render();},2400);}
+function toast(m){ui.toast=m; render(); setTimeout(()=>{ui.toast=""; render();},1200);}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function to20(raw,max){raw=+raw;max=+max||20; if(!max||isNaN(raw)) return 0; return Math.round(raw/max*20*100)/100;}
 function monthDays(m){return m<=6?31:m<=11?30:29;}
@@ -243,16 +254,28 @@ function inScopeDate(date, mode){
 function opts(arr,val){return arr.map(x=>'<option'+(String(x)===String(val)?' selected':'')+'>'+esc(x)+'</option>').join("");}
 
 function downloadCsv(filename, text){
-  const bom="\ufeff";
-  const blob=new Blob([bom+text],{type:"text/csv;charset=utf-8"});
+  ui.reportPreview=text;
+  const name=String(filename||"report.csv").replace(/\.csv$/i,"")+".xls";
+  const rows=String(text||"").split(/\r?\n/).filter(r=>r.length);
+  const table="<table>"+rows.map(row=>"<tr>"+row.split(",").map(c=>{
+    let v=c;
+    if(v.length>=2 && v[0]==='"' && v[v.length-1]==='"') v=v.slice(1,-1).replace(/""/g,'"');
+    return "<td>"+esc(v)+"</td>";
+  }).join("")+"</tr>").join("")+"</table>";
+  const html="\ufeff<html xmlns:o='urn:schemas-microsoft-com:office:office'><head><meta charset='utf-8'></head><body>"+table+"</body></html>";
+  if(window.FileBridge && typeof window.FileBridge.saveAndOpen==="function"){
+    const b64=btoa(unescape(encodeURIComponent(html)));
+    window.FileBridge.saveAndOpen(name, b64, "application/vnd.ms-excel");
+    toast("فایل اکسل در پوشه دانلود ذخیره شد");
+    return;
+  }
+  const blob=new Blob([html],{type:"application/vnd.ms-excel;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
-  a.href=url; a.download=filename; a.style.display="none";
+  a.href=url; a.download=name; a.style.display="none";
   document.body.appendChild(a); a.click();
   setTimeout(()=>{ try{URL.revokeObjectURL(url); a.remove();}catch(e){} }, 1500);
-  ui.reportPreview=text;
-  try{ if(window.SmsBridge&&false){} }catch(e){}
-  toast("فایل اکسل/CSV دانلود شد");
+  toast("فایل اکسل دانلود شد");
 }
 
 function field(label,html){return '<label>'+label+'</label>'+html;}
@@ -325,6 +348,14 @@ function render(){
       '<button class="btn" id="go" style="margin-top:12px">ورود</button>'+
       '<p class="muted" style="text-align:center">نسخه '+VER+'</p>'
     );
+    const eye=document.getElementById("peye");
+    if(eye) eye.onclick=()=>{
+      const inp=document.getElementById("p");
+      if(!inp) return;
+      const show=inp.type==="password";
+      inp.type=show?"text":"password";
+      eye.textContent=show?"🙈":"👁";
+    };
     document.getElementById("go").onclick=()=>{
       const un=document.getElementById("u").value.trim();
       const pw=document.getElementById("p").value;
@@ -417,7 +448,7 @@ function viewAtt(){
   const subs=vsubs(ui.classId);
   if(!ui.subject||!subs.includes(ui.subject)) ui.subject=subs[0]||"";
   return '<div class="card"><h2>حضور · '+showD(ui.date)+'</h2>'+dateTriple()+
-    '<div class="grid2" style="margin-top:8px"><div>'+classSelect()+'</div><div><label>درس</label><select id="asub">'+subs.map(s=>'<option'+(s===ui.subject?' selected':'')+'>'+esc(s)+'</option>').join("")+'</select></div></div>'+
+    '<div class="grid2" style="margin-top:8px"><div><label>پایه / کلاس</label>'+classSelect()+'</div><div><label>درس</label><select id="asub">'+subs.map(s=>'<option'+(s===ui.subject?' selected':'')+'>'+esc(s)+'</option>').join("")+'</select></div></div>'+
     list.map(s=>{
       const st=attStatus(s.id);
       return '<div class="att-row">'+
@@ -507,14 +538,14 @@ function viewSrv(){
     field("سرور مجازی (VPS)", canSet
       ? '<input id="vpsIn" dir="ltr" placeholder="https://school.example.com" value="'+esc(vps)+'"/>'
       : '<input id="vpsIn" dir="ltr" readonly value="'+esc(vps||"توسط مدیر هنوز ثبت نشده")+'"/>')+
-    (canSet?'<button class="btn" id="saveVps" style="margin-top:8px">ثبت VPS برای همه نقش‌ها</button>':'<button class="btn ghost" id="pullVps">دریافت آدرس از سرور</button>')+
+    (canSet?'<button class="btn" id="saveVps" style="margin-top:8px">ثبت VPS برای همه نقش‌ها</button>':'<button class="btn ghost" id="pullVps">دریافت آدرس از سرور</button>')+'<button class="btn sm ghost" id="testvps" type="button" style="margin-top:8px;width:100%">تست VPS</button>'+
     field("سرور محلی (فقط همین کاربر)",'<input id="locIn" dir="ltr" placeholder="http://192.168.1.10:3000" value="'+esc(loc)+'"/>')+
     '<button class="btn ghost" id="saveLoc" style="margin-top:8px">ذخیره سرور محلی</button>'+
     '<button class="btn" id="pingSrv" style="margin-top:8px">آزمایش اتصال</button>'+
     '<p class="muted" id="srvStat" style="margin-top:8px"></p></div>';
 }
 function viewMaker(){
-  if(session.role!=="maker") return "";
+  if(session.role!=="maker"&&session.role!=="owner") return "";
   return '<div class="card"><h2>بازنشانی کاربران</h2><p class="muted">فقط برای بازیابی دسترسی.</p>'+
     db.users.map(u=>'<div class="row"><span><b>'+esc(u.name)+'</b><div class="muted">'+esc(u.role)+' · '+esc(u.username)+'</div></span></div>').join("")+
     field("کاربر",'<select id="mu">'+db.users.map(u=>'<option value="'+u.id+'">'+esc(u.username)+" ("+esc(u.role)+")"+'</option>').join("")+'</select>')+
@@ -532,7 +563,7 @@ function viewAdmin(){
     field("شماره خط (lineNumber)",'<input id="sline" dir="ltr" inputmode="numeric" placeholder="مثلاً 3000..." value="'+esc(db.settings.smsLine||"")+'"/>')+
     field("موبایل مدیر (کپی غیبت)",'<input id="sadm" dir="ltr" inputmode="tel" placeholder="09..." value="'+esc(db.settings.smsAdminMobile||"")+'"/>')+
     '<button class="btn" id="se">ذخیره تنظیم پیامک</button>'+
-    '<div class="grid2" style="margin-top:8px"><button class="btn sm" id="testsms" type="button">تست پیامک</button><button class="btn sm ghost" id="testvps" type="button">تست VPS</button></div>'+
+    '<button class="btn sm" id="testsms" type="button" style="margin-top:8px;width:100%">تست پیامک</button>'+'<p class="muted" id="smsStat" style="margin-top:8px;min-height:1.2em">'+esc(ui.smsNote||"")+'</p>'+
     '<p class="muted" style="margin-top:8px">مستندات: app.sms.ir — مسیر /v1/send/bulk. شماره خط پیش‌فرض از پنل شماست.</p></div>'+
     '<div class="card"><h2>لوگوی مدرسه</h2>'+(db.settings.logo?'<img src="'+db.settings.logo+'" style="width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin-bottom:8px"/>':'')+
     '<label class="filebtn">آپلود لوگوی جدید<input id="logoUp" type="file" accept="image/*"/></label></div>'+
@@ -542,9 +573,15 @@ function viewAdmin(){
     '<div class="grid2"><select id="cg">'+opts(db.grades,db.grades[0])+'</select><input id="cn" placeholder="شماره"/></div><button class="btn" id="ac" style="margin-top:8px">افزودن کلاس</button></div>'+
     '<div class="card"><h2>دروس</h2>'+db.subjects.map(s=>'<div class="row"><span>'+esc(s)+'</span><button class="danger" data-ds="'+esc(s)+'">حذف</button></div>').join("")+
     '<div class="row"><input id="ns" placeholder="درس"/><button class="btn sm" id="as">افزودن</button></div></div>'+
-    '<div class="card"><h2>معلمان</h2>'+db.users.map(u=>'<div class="row"><span><b>'+esc(u.name)+'</b><div class="muted" dir="ltr">'+esc(u.username)+'</div></span>'+(u.role==="admin"?"":'<button class="danger" data-du="'+u.id+'">حذف</button>')+'</div>').join("")+
+    '<div class="card"><h2>معلمان</h2>'+db.users.filter(u=>u.role==="teacher").map(u=>'<div class="row"><span><b>'+esc(u.name)+'</b><div class="muted" dir="ltr">'+esc(u.username)+'</div></span><button class="danger" data-du="'+u.id+'">حذف</button></div>').join("")+
+    (db.users.some(u=>u.role==="teacher")?"":'<p class="muted">معلمی ثبت نشده.</p>')+
     field("نام",'<input id="tn"/>')+field("نام کاربری",'<input id="tu" dir="ltr"/>')+field("رمز",'<input id="tp" type="password" dir="ltr"/>')+
     '<button class="btn" id="at">ایجاد معلم</button></div>'+
+    '<div class="card"><h2>مدیر و معاون</h2><p class="muted">این حساب‌ها در لیست معلمان نیستند. پیش‌فرض: modir/modir و moaven/moaven</p>'+
+    db.users.filter(u=>u.role==="manager"||u.role==="deputy"||u.role==="admin").map(u=>'<div class="row"><span><b>'+esc(u.name)+'</b><div class="muted">'+esc(roleFa(u.role))+' · <span dir="ltr">'+esc(u.username)+'</span></div></span>'+(u.role==="admin"?"":'<button class="danger" data-du="'+u.id+'">حذف</button>')+'</div>').join("")+
+    field("نام",'<input id="sn2"/>')+field("نام کاربری",'<input id="su" dir="ltr"/>')+field("رمز",'<input id="sp" type="password" dir="ltr"/>')+
+    field("نقش",'<select id="srole"><option value="manager">مدیر</option><option value="deputy">معاون</option></select>')+
+    '<button class="btn" id="astaff" style="margin-top:8px">ایجاد مدیر یا معاون</button></div>'+
     '<div class="card"><h2>تخصیص</h2><p class="muted">معلم فقط همین کلاس و درس را می‌بیند.</p>'+
     db.assignments.map(a=>{const t=db.users.find(u=>u.id===a.teacherId); return '<div class="row"><span>'+esc((t&&t.name)||"?")+" · "+esc(clabel(klass(a.classId)))+" · "+esc(a.subject)+'</span><button class="danger" data-das="'+a.id+'">حذف</button></div>';}).join("")+
     field("معلم",'<select id="atid">'+teachers.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("")+'</select>')+
@@ -747,11 +784,13 @@ function bindPage(){
     toast("ارسال: "+fa(ok)+" از "+fa(targets.length));
   };
 
-  const se=document.getElementById("se"); if(se) se.onclick=()=>act(()=>{
+  const se=document.getElementById("se"); if(se) se.onclick=()=>{
     db.settings.smsApiKey=document.getElementById("tok").value.trim()||SMS_DEFAULT;
     db.settings.smsLine=document.getElementById("sline").value.trim();
     db.settings.smsAdminMobile=normPhone(document.getElementById("sadm").value)||document.getElementById("sadm").value.trim();
-  });
+    save();
+    toast("ذخیره شد");
+  };
   const acsv=document.getElementById("acsv");
   if(acsv) acsv.onclick=()=>{
     const g=document.getElementById("agrd").value;
@@ -836,6 +875,14 @@ function bindPage(){
   const as=document.getElementById("as"); if(as) as.onclick=()=>act(()=>{const n=document.getElementById("ns").value.trim(); if(!n) return; if(db.subjects.includes(n)) throw new Error("تکراری"); db.subjects.push(n);});
   document.querySelectorAll("[data-ds]").forEach(b=>b.onclick=()=>act(()=>{const n=b.dataset.ds; db.subjects=db.subjects.filter(s=>s!==n); db.assignments=db.assignments.filter(a=>a.subject!==n);}));
   const at=document.getElementById("at"); if(at) at.onclick=()=>act(()=>{const name=document.getElementById("tn").value.trim(), username=document.getElementById("tu").value.trim(), password=document.getElementById("tp").value; if(!name||!username||!password) throw new Error("همه فیلدها لازم است"); if(db.users.some(u=>u.username===username)) throw new Error("نام کاربری تکراری"); db.users.push({id:uid(),name,username,password,role:"teacher"});});
+  const astaff=document.getElementById("astaff"); if(astaff) astaff.onclick=()=>act(()=>{
+    const name=document.getElementById("sn2").value.trim(), username=document.getElementById("su").value.trim(), password=document.getElementById("sp").value, role=document.getElementById("srole").value;
+    if(!name||!username||!password) throw new Error("همه فیلدها لازم است");
+    if(role!=="manager"&&role!=="deputy") throw new Error("نقش نامعتبر");
+    if(db.users.some(u=>u.username===username)) throw new Error("نام کاربری تکراری");
+    db.users.push({id:uid(),name,username,password,role});
+    toast(role==="manager"?"حساب مدیر ساخته شد":"حساب معاون ساخته شد");
+  });
   document.querySelectorAll("[data-du]").forEach(b=>b.onclick=()=>act(()=>{if(db.assignments.some(a=>a.teacherId===b.dataset.du)) throw new Error("این معلم تخصیص دارد"); db.users=db.users.filter(u=>u.id!==b.dataset.du);}));
   const aas=document.getElementById("aas"); if(aas) aas.onclick=()=>act(()=>{const teacherId=document.getElementById("atid").value, classId=document.getElementById("acid").value, subject=document.getElementById("asub").value; if(!teacherId||!classId||!subject) throw new Error("معلم، کلاس و درس را انتخاب کنید"); db.assignments.push({id:uid(),teacherId,classId,subject});});
   document.querySelectorAll("[data-das]").forEach(b=>b.onclick=()=>act(()=>{db.assignments=db.assignments.filter(a=>a.id!==b.dataset.das);}));
@@ -845,20 +892,23 @@ function bindPage(){
   const testsms=document.getElementById("testsms");
   if(testsms) testsms.onclick=async()=>{
     const mobile=normPhone(document.getElementById("sadm")&&document.getElementById("sadm").value) || normPhone(db.settings.smsAdminMobile);
-    if(!mobile){toast("شماره ادمین برای تست وارد کنید"); return;}
-    toast("در حال ارسال تست…");
-    const r=await sendSms([mobile], "تست سامانه پیامک مدرسه بشری v"+VER+" — "+new Date().toLocaleString("fa-IR"));
-    toast(r.ok?("تست موفق"): ("خطا: "+(r.error||"نامشخص")));
+    if(!mobile){ ui.smsNote="شماره مدیر برای تست خالی است"; toast(ui.smsNote); return;}
+    ui.smsNote="در حال ارسال تست پیامک…";
+    const st0=document.getElementById("smsStat"); if(st0) st0.textContent=ui.smsNote;
+    const r=await sendSms([mobile], "تست سامانه پیامک مدرسه بشری v"+VER);
+    ui.smsNote=r.ok?"تست پیامک انجام شد و ارسال شد":("تست پیامک ناموفق: "+(r.error||"نامشخص"));
+    toast(ui.smsNote);
   };
   const testvps=document.getElementById("testvps");
   if(testvps) testvps.onclick=async()=>{
-    const url=(document.getElementById("vps")&&document.getElementById("vps").value||db.settings.vpsUrl||"").replace(/\/$/,"");
+    const url=((document.getElementById("vpsIn")&&document.getElementById("vpsIn").value)||db.settings.vpsUrl||localStorage.getItem("boshra_vps")||"").trim().replace(/\/$/,"");
     if(!url){toast("آدرس VPS خالی است"); return;}
+    toast("در حال تست VPS…");
     try{
       const r=await fetch(url+"/api/health",{method:"GET"});
       const t=await r.text();
-      toast(r.ok?("VPS OK: "+t.slice(0,80)):("VPS خطا "+r.status));
-    }catch(e){ toast("VPS در دسترس نیست: "+e.message); }
+      toast(r.ok?("VPS متصل شد"): ("خطای VPS "+r.status));
+    }catch(e){ toast("VPS در دسترس نیست"); }
   };
 
 function kb(){

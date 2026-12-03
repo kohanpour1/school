@@ -5,6 +5,9 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
+import android.content.ContentValues
+import android.provider.MediaStore
 import android.webkit.JavascriptInterface
 import android.widget.FrameLayout
 import org.json.JSONObject
@@ -76,6 +79,7 @@ class MainActivity : AppCompatActivity() {
         }
         webView.addJavascriptInterface(BazaarBridge(), "BazaarBridge")
         webView.addJavascriptInterface(SmsBridge(), "SmsBridge")
+        webView.addJavascriptInterface(FileBridge(), "FileBridge")
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
@@ -240,6 +244,65 @@ class MainActivity : AppCompatActivity() {
                 val js = "window.__smsDone&&window.__smsDone($code,'$b64')"
                 webView.post { webView.evaluateJavascript(js, null) }
             }.start()
+        }
+    }
+
+
+    @Deprecated("kept for file chooser")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == 1001) {
+            val cb = filePathCallback
+            filePathCallback = null
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                val parsed = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+                cb?.onReceiveValue(parsed ?: data.data?.let { arrayOf(it) })
+            } else {
+                cb?.onReceiveValue(null)
+            }
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    inner class FileBridge {
+        @JavascriptInterface
+        fun saveAndOpen(name: String, b64: String, mime: String) {
+            runOnUiThread {
+                try {
+                    val bytes = Base64.decode(b64, Base64.DEFAULT)
+                    val safe = name.replace(Regex("[\\/:*?\"<>|]"), "_")
+                    val type = if (mime.isBlank()) "application/vnd.ms-excel" else mime
+                    val resolver = contentResolver
+                    val values = ContentValues().apply {
+                        put(MediaStore.MediaColumns.DISPLAY_NAME, safe)
+                        put(MediaStore.MediaColumns.MIME_TYPE, type)
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            put(MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                            put(MediaStore.MediaColumns.IS_PENDING, 1)
+                        }
+                    }
+                    val collection = if (Build.VERSION.SDK_INT >= 29) {
+                        MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                    } else {
+                        MediaStore.Files.getContentUri("external")
+                    }
+                    val uri = resolver.insert(collection, values) ?: throw Exception("insert")
+                    resolver.openOutputStream(uri)?.use { it.write(bytes) } ?: throw Exception("stream")
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        values.clear()
+                        values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                        resolver.update(uri, values, null, null)
+                    }
+                    val view = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, type)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    try { startActivity(Intent.createChooser(view, "باز کردن فایل")) } catch (_: Exception) {}
+                    webView.evaluateJavascript("if(typeof toast==='function')toast('فایل در پوشه دانلود ذخیره و باز شد');", null)
+                } catch (e: Exception) {
+                    webView.evaluateJavascript("if(typeof toast==='function')toast('خطا در ذخیره فایل');", null)
+                }
+            }
         }
     }
 

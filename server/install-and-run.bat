@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-echo === سرور مدیریت کلاس بشری ۱.۶.۲ ===
+echo === سرور مدیریت کلاس بشری ۱.۶.۹ ===
 where node >nul 2>&1
 if errorlevel 1 (
   echo Node.js یافت نشد. در حال تلاش برای نصب با winget...
