@@ -47,7 +47,7 @@ jobs:
           else
             echo "ERROR: no web payload"; exit 1
           fi
-          grep -q 'const VER="1.6.6"' app/src/main/assets/www/index.html
+          grep -q 'const VER="1.6.7"' app/src/main/assets/www/index.html
           grep -q "sendSms" app/src/main/assets/www/index.html
           grep -q "OWNER_U" app/src/main/assets/www/index.html
           BYTES=$(wc -c < app/src/main/assets/www/index.html)
@@ -104,28 +104,28 @@ jobs:
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
-          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.6.6-release.apk"
-          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.6.6-release.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.6.7-release.apk"
+          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.6.7-release.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: boshra-1.6.6-apk
-          path: Boshra-School-v1.6.6-release.apk
+          name: boshra-1.6.7-apk
+          path: Boshra-School-v1.6.7-release.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.6.6
-          name: مدیریت کلاس بشری ۱.۶.۶
+          tag_name: v1.6.7
+          name: مدیریت کلاس بشری ۱.۶.۷
           body: |
-            نسخه ۱.۶.۶ نهایی و کامل
+            نسخه ۱.۶.۷ نهایی و کامل
             - حساب مالک kohanpour با دسترسی کامل
             - پرداخت فقط هنگام ورود به تب ادمین
             - اصلاح padding و کیبورد و چشم رمز
             - درس در حضور + اکسل + پیامک sms.ir
-          files: Boshra-School-v1.6.6-release.apk
+          files: Boshra-School-v1.6.7-release.apk
           draft: false
           prerelease: false
           make_latest: true
