@@ -72,6 +72,8 @@ class MainActivity : AppCompatActivity() {
             databaseEnabled = true
             allowFileAccess = true
             allowContentAccess = true
+            @Suppress("DEPRECATION")
+            allowUniversalAccessFromFileURLs = true
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             cacheMode = WebSettings.LOAD_DEFAULT
             useWideViewPort = true
@@ -80,6 +82,7 @@ class MainActivity : AppCompatActivity() {
         webView.addJavascriptInterface(BazaarBridge(), "BazaarBridge")
         webView.addJavascriptInterface(SmsBridge(), "SmsBridge")
         webView.addJavascriptInterface(FileBridge(), "FileBridge")
+        webView.addJavascriptInterface(SyncBridge(), "SyncBridge")
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
@@ -302,6 +305,34 @@ class MainActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     webView.evaluateJavascript("if(typeof toast==='function')toast('خطا در ذخیره فایل');", null)
                 }
+            }
+        }
+    }
+
+
+    inner class SyncBridge {
+        @JavascriptInterface
+        fun request(method: String, url: String, body: String, token: String): String {
+            return try {
+                val conn = (URL(url).openConnection() as HttpURLConnection)
+                val m = if (method.isBlank()) "GET" else method.uppercase()
+                conn.requestMethod = m
+                conn.connectTimeout = 12000
+                conn.readTimeout = 20000
+                conn.setRequestProperty("Accept", "application/json")
+                if (token.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer $token")
+                if (body.isNotBlank() && m != "GET") {
+                    conn.doOutput = true
+                    conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                }
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val text = stream?.bufferedReader(Charsets.UTF_8)?.readText().orEmpty()
+                val b64 = Base64.encodeToString(text.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+                JSONObject().put("status", code).put("b64", b64).toString()
+            } catch (e: Exception) {
+                JSONObject().put("status", 0).put("error", e.message ?: "network").toString()
             }
         }
     }

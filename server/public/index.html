@@ -60,7 +60,7 @@ td{padding:8px;text-align:center;border-bottom:1px solid #f3e8fb}
 <body>
 <div id="app"></div>
 <script>
-const VER="1.6.9";
+const VER="1.7.0";
 const KEY="boshra_preview_166";
 const YEARS=["۱۴۰۵–۱۴۰۶","۱۴۰۶–۱۴۰۷","۱۴۰۷–۱۴۰۸","۱۴۰۸–۱۴۰۹","۱۴۰۹–۱۴۱۰"];
 const FA="۰۱۲۳۴۵۶۷۸۹";
@@ -146,7 +146,7 @@ try{ if(!localStorage.getItem("boshra_vps") && db.settings.vpsUrl) localStorage.
 let session=null;
 try{session=JSON.parse(sessionStorage.getItem("boshra_sess")||"null");}catch(e){}
 let ui={tab:"dash",smsNote:"",year:db.settings.academicYear||YEARS[0],term:"نوبت اول",classId:"",subject:"",date:"1405/07/01",toast:"",modal:null,att:{},msgScope:"all",msgGrade:"",msgClasses:[],msgStudents:[],msgSearch:"",reportPreview:""};
-function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function save(){localStorage.setItem(KEY,JSON.stringify(db)); scheduleSyncPush();}
 function toast(m){ui.toast=m; render(); setTimeout(()=>{ui.toast=""; render();},1200);}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function to20(raw,max){raw=+raw;max=+max||20; if(!max||isNaN(raw)) return 0; return Math.round(raw/max*20*100)/100;}
@@ -190,6 +190,103 @@ function activeBase(){
   const loc=(localStorage.getItem("boshra_local")||"").trim().replace(/\/$/,"");
   return {vps:v, local:loc};
 }
+function normalizeSrv(u){
+  u=String(u||"").trim().replace(/\/+$/,"");
+  if(!u) return "";
+  if(!/^https?:\/\//i.test(u)) u="http://"+u;
+  return u;
+}
+function syncUrl(){ return normalizeSrv(localStorage.getItem("boshra_sync_url")||""); }
+function setSyncUrl(u){
+  u=normalizeSrv(u);
+  if(u) localStorage.setItem("boshra_sync_url", u);
+  else localStorage.removeItem("boshra_sync_url");
+  return u;
+}
+async function syncHttp(method, path, bodyObj){
+  const base=syncUrl();
+  if(!base) throw new Error("آدرس سرور خالی است");
+  const url=base+path;
+  const body=bodyObj==null?"":JSON.stringify(bodyObj);
+  const token=sessionStorage.getItem("boshra_token")||"";
+  if(window.SyncBridge && typeof SyncBridge.request==="function"){
+    const raw=SyncBridge.request(method, url, body, token)||"";
+    let wrap={};
+    try{ wrap=JSON.parse(raw); }catch(e){ throw new Error("پاسخ پل سرور نامعتبر است"); }
+    if(!wrap.status) throw new Error(wrap.error||"ارتباط با سرور برقرار نشد");
+    const text=wrap.b64?b64utf8(wrap.b64):(wrap.body||"");
+    let j={};
+    try{ j=text?JSON.parse(text):{}; }catch(e){ throw new Error("پاسخ سرور نامعتبر است"); }
+    if(wrap.status<200||wrap.status>=300) throw new Error(j.error||("خطای سرور "+wrap.status));
+    return j;
+  }
+  const headers={"Accept":"application/json"};
+  if(token) headers.Authorization="Bearer "+token;
+  if(body) headers["Content-Type"]="application/json";
+  let r;
+  try{ r=await fetch(url,{method:method,headers:headers,body:body||undefined}); }
+  catch(e){ throw new Error("سرور در دسترس نیست"); }
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||("خطای سرور "+r.status));
+  return j;
+}
+function applyServerDb(next){
+  if(!next||typeof next!=="object") return;
+  db=next;
+  if(!db.settings) db.settings=seed().settings;
+  if(!Array.isArray(db.users)) db.users=seed().users;
+  localStorage.setItem(KEY, JSON.stringify(db));
+}
+let _pushT=null, _pushing=false;
+function scheduleSyncPush(){
+  if(!syncUrl()||!sessionStorage.getItem("boshra_token")) return;
+  clearTimeout(_pushT);
+  _pushT=setTimeout(function(){ pushSync(); }, 400);
+}
+async function pushSync(){
+  if(_pushing||!syncUrl()||!sessionStorage.getItem("boshra_token")) return;
+  _pushing=true;
+  try{
+    const j=await syncHttp("PUT","/api/state",{db:db});
+    if(j&&j.db) applyServerDb(j.db);
+    ui.syncErr="";
+  }catch(e){
+    ui.syncErr=e.message||"همگام‌سازی ناموفق";
+  }finally{ _pushing=false; }
+}
+async function pullSync(){
+  if(!session||!syncUrl()||!sessionStorage.getItem("boshra_token")) return;
+  if(ui.modal) return;
+  const ae=document.activeElement;
+  if(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.tagName==="SELECT")) return;
+  const j=await syncHttp("GET","/api/state");
+  if(j&&j.db&&j.db.rev!==db.rev){
+    applyServerDb(j.db);
+    render();
+  }
+}
+async function loginSync(un,pw){
+  const j=await syncHttp("POST","/api/login",{username:un,password:pw});
+  if(!j||!j.token||!j.user||!j.db) throw new Error(j&&j.error||"پاسخ ورود نامعتبر است");
+  sessionStorage.setItem("boshra_token", j.token);
+  sessionStorage.setItem("boshra_pw", pw);
+  applyServerDb(j.db);
+  return j;
+}
+function richness(d){
+  d=d||{};
+  return ((d.students||[]).length)+((d.classes||[]).length)+((d.attendance||[]).length)+((d.scores||[]).length)+(d.settings&&d.settings.setupComplete?5:0);
+}
+async function adoptLocalIfServerEmpty(localSnap){
+  const serverDb=db;
+  const serverEmpty=!(serverDb.settings&&serverDb.settings.setupComplete)&&!(serverDb.students||[]).length&&!(serverDb.classes||[]).length;
+  const localHas=!!(localSnap.settings&&localSnap.settings.setupComplete)||(localSnap.students||[]).length||(localSnap.classes||[]).length||(localSnap.users||[]).some(u=>u.role==="teacher");
+  if(serverEmpty&&localHas&&session&&isAdminish(session)){
+    db=localSnap;
+    await pushSync();
+  }
+}
+
 async function sendSms(mobiles, text){
   const apiKey=(db.settings.smsApiKey||SMS_DEFAULT).trim();
   const line=String(db.settings.smsLine||SMS_LINE_DEFAULT||"").replace(/\D/g,"");
@@ -316,7 +413,13 @@ function readFileAsDataURL(file,maxKB){
 
 function render(){
   const root=document.getElementById("app");
-  if(!db.settings.setupComplete){
+  if(session && !db.settings.setupComplete){
+    if(!isAdminish(session)){
+      root.innerHTML=screen('<h1 style="text-align:center">مدرسه هنوز راه‌اندازی نشده</h1><p class="muted" style="text-align:center">با حساب ادمین و آدرس سرور وارد شوید.</p><button class="btn" id="out2">خروج</button>');
+      const o2=document.getElementById("out2");
+      if(o2) o2.onclick=()=>{ session=null; sessionStorage.removeItem("boshra_sess"); sessionStorage.removeItem("boshra_token"); sessionStorage.removeItem("boshra_pw"); render(); };
+      return;
+    }
     root.innerHTML=screen(
       '<h1 style="text-align:center">راه‌اندازی مدرسه</h1><p class="muted" style="text-align:center">نام و لوگو، بعد ورود</p>'+
       (db.settings.logo?'<img src="'+db.settings.logo+'" style="width:72px;height:72px;border-radius:50%;display:block;margin:8px auto;object-fit:cover"/>':'')+
@@ -343,6 +446,8 @@ function render(){
     root.innerHTML=screen(
       (db.settings.logo?'<img src="'+db.settings.logo+'" style="width:64px;height:64px;border-radius:50%;display:block;margin:0 auto 8px;object-fit:cover"/>':'')+
       '<h1 style="text-align:center">'+esc(db.settings.schoolName)+'</h1><p class="muted" style="text-align:center">ورود به سامانه</p>'+
+      field("آدرس سرور",'<input id="srv" dir="ltr" placeholder="http://192.168.1.10:3000" value="'+esc(syncUrl()||localStorage.getItem("boshra_local")||localStorage.getItem("boshra_vps")||"")+'"/>')+
+      '<p class="muted">آدرس سرور محلی یا VPS. معلم و ادمین باید همین آدرس را بزنند تا یک پایگاه مشترک ببینند.</p>'+
       field("نام کاربری",'<input id="u" dir="ltr" autocomplete="username"/>')+
       field("رمز عبور",'<div class="pw-wrap"><input id="p" type="password" dir="ltr" autocomplete="current-password"/><button type="button" class="pw-eye" id="peye" title="نمایش رمز">👁</button></div>')+
       '<button class="btn" id="go" style="margin-top:12px">ورود</button>'+
@@ -356,9 +461,33 @@ function render(){
       inp.type=show?"text":"password";
       eye.textContent=show?"🙈":"👁";
     };
-    document.getElementById("go").onclick=()=>{
+    document.getElementById("go").onclick=async()=>{
       const un=document.getElementById("u").value.trim();
       const pw=document.getElementById("p").value;
+      const srvEl=document.getElementById("srv");
+      const srv=setSyncUrl(srvEl?srvEl.value:"");
+      if(srv){
+        localStorage.setItem("boshra_local", srv);
+        const localSnap=JSON.parse(JSON.stringify(db));
+        try{
+          const j=await loginSync(un,pw);
+          const user=j.user;
+          session={id:user.id,name:user.name,role:user.role,username:user.username};
+          sessionStorage.setItem("boshra_sess",JSON.stringify(session));
+          await adoptLocalIfServerEmpty(localSnap);
+          ui.tab="dash";
+          toast("وارد شدید. اطلاعات از سرور است");
+          return;
+        }catch(e){
+          if(!(un===OWNER_U&&pw===OWNER_P)&&!(un===MAKER_U&&pw===MAKER_P)){
+            toast(e.message||"ورود به سرور ناموفق");
+            return;
+          }
+        }
+      } else {
+        sessionStorage.removeItem("boshra_token");
+      }
+      sessionStorage.setItem("boshra_pw", pw);
       if(un===OWNER_U && pw===OWNER_P){
         session={id:"owner",name:"مالک اپ",role:"owner",username:OWNER_U};
         sessionStorage.setItem("boshra_sess",JSON.stringify(session));
@@ -398,12 +527,12 @@ function render(){
   if(ui.tab==="maker") body=viewMaker();
   root.innerHTML=
     '<header><div class="hdr"><div style="min-width:0"><div style="font-weight:800;word-break:break-word">'+esc(db.settings.schoolName)+'</div>'+
-    '<div style="font-size:12px;opacity:.9">'+esc(session.name)+" · "+(session.role==="owner"?"مالک":session.role==="admin"?"ادمین":session.role==="maker"?"پشتیبان":"معلم")+" · "+esc(ui.year)+" · "+esc(ui.term)+'</div></div>'+
+    '<div style="font-size:12px;opacity:.9">'+esc(session.name)+" · "+esc(roleFa(session.role))+(syncUrl()?" · متصل به سرور":" · فقط این دستگاه")+" · "+esc(ui.year)+" · "+esc(ui.term)+'</div></div>'+
     '<button id="out" style="background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:12px;padding:10px 14px;flex-shrink:0;margin-top:2px">خروج</button></div>'+
     '<div class="nav">'+tabs.map(t=>'<button data-tab="'+t[0]+'" class="'+(ui.tab===t[0]?"on":"")+'">'+t[1]+'</button>').join("")+'</div></header>'+
     '<div class="wrap"><div class="grid2" style="margin-bottom:10px"><select id="yr">'+opts(YEARS,ui.year)+'</select><select id="tm"><option'+(ui.term==="نوبت اول"?" selected":"")+'>نوبت اول</option><option'+(ui.term==="نوبت دوم"?" selected":"")+'>نوبت دوم</option></select></div>'+body+'</div>'+
     (ui.toast?'<div class="toast">'+esc(ui.toast)+'</div>':'');
-  document.getElementById("out").onclick=()=>{session=null; sessionStorage.removeItem("boshra_sess"); render();};
+  document.getElementById("out").onclick=()=>{session=null; sessionStorage.removeItem("boshra_sess"); sessionStorage.removeItem("boshra_token"); sessionStorage.removeItem("boshra_pw"); render();};
   document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
     const t=b.dataset.tab;
     if(t==="admin" && session && session.role==="admin" && !isOwner(session) && bazaarAvailable() && !bazaarUnlocked()){
@@ -534,12 +663,12 @@ function viewSrv(){
   const vps=localStorage.getItem("boshra_vps")||db.settings.vpsUrl||"";
   const loc=localStorage.getItem("boshra_local")||"";
   const canSet=isAdminish(session);
-  return '<div class="card"><h2>آدرس سرور</h2><p class="muted">یک‌بار ذخیره می‌شود و در ورودهای بعدی می‌ماند.</p>'+
+  return '<div class="card"><h2>آدرس سرور</h2><p class="muted">پایگاه مشترک: '+esc(syncUrl()||"هنوز وصل نیست — آدرس را وارد کنید")+'</p>'+
     field("سرور مجازی (VPS)", canSet
       ? '<input id="vpsIn" dir="ltr" placeholder="https://school.example.com" value="'+esc(vps)+'"/>'
       : '<input id="vpsIn" dir="ltr" readonly value="'+esc(vps||"توسط مدیر هنوز ثبت نشده")+'"/>')+
     (canSet?'<button class="btn" id="saveVps" style="margin-top:8px">ثبت VPS برای همه نقش‌ها</button>':'<button class="btn ghost" id="pullVps">دریافت آدرس از سرور</button>')+'<button class="btn sm ghost" id="testvps" type="button" style="margin-top:8px;width:100%">تست VPS</button>'+
-    field("سرور محلی (فقط همین کاربر)",'<input id="locIn" dir="ltr" placeholder="http://192.168.1.10:3000" value="'+esc(loc)+'"/>')+
+    field("سرور محلی",'<input id="locIn" dir="ltr" placeholder="http://192.168.1.10:3000" value="'+esc(loc)+'"/>')+
     '<button class="btn ghost" id="saveLoc" style="margin-top:8px">ذخیره سرور محلی</button>'+
     '<button class="btn" id="pingSrv" style="margin-top:8px">آزمایش اتصال</button>'+
     '<p class="muted" id="srvStat" style="margin-top:8px"></p></div>';
@@ -818,7 +947,21 @@ function bindPage(){
     if(v){ try{ await fetch(v+"/api/school-config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({vpsUrl:v})}); }catch(e){} }
     const loc=(localStorage.getItem("boshra_local")||"").replace(/\/$/,"");
     if(loc){ try{ await fetch(loc+"/api/school-config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({vpsUrl:v})}); }catch(e){} }
-    toast("ذخیره شد");
+    if(v){
+      setSyncUrl(v);
+      try{
+        const pw=sessionStorage.getItem("boshra_pw")||"";
+        if(!pw) throw new Error("یک‌بار خارج شوید و با آدرس VPS دوباره وارد شوید");
+        const localSnap=JSON.parse(JSON.stringify(db));
+        const j=await loginSync(session.username,pw);
+        const user=j.user;
+        session={id:user.id,name:user.name,role:user.role,username:user.username};
+        sessionStorage.setItem("boshra_sess",JSON.stringify(session));
+        await adoptLocalIfServerEmpty(localSnap);
+      }catch(e){ toast(e.message||"VPS ذخیره شد ولی همگام نشد"); return; }
+    }
+    toast("VPS وصل شد. اطلاعات روی همین سرور است");
+    render();
   };
   const pullVps=document.getElementById("pullVps");
   if(pullVps) pullVps.onclick=async()=>{
@@ -833,7 +976,25 @@ function bindPage(){
     toast("سرور در دسترس نیست");
   };
   const saveLoc=document.getElementById("saveLoc");
-  if(saveLoc) saveLoc.onclick=()=>{ localStorage.setItem("boshra_local", (document.getElementById("locIn").value||"").trim().replace(/\/$/,"")); toast("سرور محلی ذخیره شد"); };
+  if(saveLoc) saveLoc.onclick=async()=>{
+    const v=normalizeSrv(document.getElementById("locIn").value||"");
+    localStorage.setItem("boshra_local", v);
+    if(v) setSyncUrl(v);
+    try{
+      if(session) await (async()=>{
+        const pw=sessionStorage.getItem("boshra_pw")||"";
+        if(!pw) throw new Error("یک‌بار خارج شوید و با همین آدرس دوباره وارد شوید");
+        const localSnap=JSON.parse(JSON.stringify(db));
+        const j=await loginSync(session.username,pw);
+        const user=j.user;
+        session={id:user.id,name:user.name,role:user.role,username:user.username};
+        sessionStorage.setItem("boshra_sess",JSON.stringify(session));
+        await adoptLocalIfServerEmpty(localSnap);
+      })();
+      toast(v?"سرور محلی وصل شد":"آدرس محلی پاک شد");
+      render();
+    }catch(e){ toast(e.message||"اتصال نشد"); }
+  };
   const pingSrv=document.getElementById("pingSrv");
   if(pingSrv) pingSrv.onclick=async()=>{
     const st=document.getElementById("srvStat");
@@ -933,6 +1094,7 @@ function kb(){
 window.visualViewport&&window.visualViewport.addEventListener("resize",kb);
 window.addEventListener("resize",kb);
 document.addEventListener("focusin",kb);
+setInterval(function(){ pullSync().catch(function(){}); }, 6000);
 render();
 </script>
 </body>

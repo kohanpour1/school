@@ -47,7 +47,7 @@ jobs:
           else
             echo "ERROR: no web payload"; exit 1
           fi
-          grep -q 'const VER="1.6.9"' app/src/main/assets/www/index.html
+          grep -q 'const VER="1.7.0"' app/src/main/assets/www/index.html
           grep -q "sendSms" app/src/main/assets/www/index.html
           grep -q "OWNER_U" app/src/main/assets/www/index.html
           BYTES=$(wc -c < app/src/main/assets/www/index.html)
@@ -104,20 +104,20 @@ jobs:
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
-          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.6.9-release.apk"
-          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.6.9-release.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.7.0-release.apk"
+          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.7.0-release.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: boshra-1.6.9-apk
-          path: Boshra-School-v1.6.9-release.apk
+          name: boshra-1.7.0-apk
+          path: Boshra-School-v1.7.0-release.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.6.9
+          tag_name: v1.7.0
           name: مدیریت کلاس بشری ۱.۶.۹
           body: |
             نسخه ۱.۶.۹
@@ -125,7 +125,7 @@ jobs:
             - تست VPS در تب سرور
             - پیام وضعیت دکمه‌ها (~1 ثانیه)
             - فونت کمی درشت‌تر
-          files: Boshra-School-v1.6.9-release.apk
+          files: Boshra-School-v1.7.0-release.apk
           draft: false
           prerelease: false
           make_latest: true
