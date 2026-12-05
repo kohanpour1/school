@@ -11,8 +11,8 @@ android {
         applicationId = "ir.boshra.school"
         minSdk = 24
         targetSdk = 35
-        versionCode = 40
-        versionName = "1.7.0"
+        versionCode = 41
+        versionName = "1.7.1"
     }
 
     buildTypes {
