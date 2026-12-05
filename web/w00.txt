@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content"/>
+<meta name="theme-color" content="#5B2C8A"/>
+<title>مدیریت کلاس بشری</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#f6f1fb;color:#1f1235;font-family:Tahoma,Arial,sans-serif;font-size:17px;overflow-y:auto;scroll-padding-bottom:calc(var(--kb,0px) + 96px)}
+button,select,input,textarea{font-family:inherit;font-size:17px}
+.wrap{max-width:720px;margin:auto;padding:12px;padding-bottom:calc(var(--kb,0px) + 120px)}
+.card{background:#fff;border:1px solid #ebe0f5;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(91,44,138,.08);margin-bottom:12px}
+h1,h2{color:#4a2470;margin:0 0 8px;font-size:1.22rem}
+.btn{background:#5B2C8A;color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 14px;font-weight:700;width:100%;cursor:pointer}
+.btn.sm{width:auto;min-height:38px;padding:0 12px;font-size:14px}
+.ghost{background:#fff;color:#5B2C8A;border:1.5px solid #d4b8eb}
+.danger{color:#b91c1c;background:none;border:0;cursor:pointer;font-size:14px}
+label{display:block;font-size:13px;font-weight:700;color:#5B2C8A;margin:8px 0 4px}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid #d4b8eb;border-radius:12px;padding:8px 12px;background:#fff;scroll-margin-top:80px;scroll-margin-bottom:calc(var(--kb,0px) + 48px);font-family:Tahoma,Arial,sans-serif}
+header{background:#5B2C8A;color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top, 0px)}
+.hdr{display:flex;justify-content:space-between;padding:4px 12px 8px;max-width:720px;margin:auto;align-items:flex-start;gap:8px}
+.nav{display:flex;gap:6px;overflow:auto;padding:4px 8px 10px;max-width:720px;margin:auto}
+.nav button{background:transparent;color:#fff;border:0;border-radius:12px;padding:8px 12px;white-space:nowrap;cursor:pointer}
+.nav button.on{background:#fff;color:#5B2C8A;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #f0e8f7;padding:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#5B2C8A;color:#fff;padding:8px}
+td{padding:8px;text-align:center;border-bottom:1px solid #f3e8fb}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(var(--kb,0px) + 16px);z-index:20;overflow:auto}
+.modal .card{max-height:90dvh;overflow:auto;width:min(480px,100%);margin:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--kb,0px));background:#5B2C8A;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;max-width:90%}
+.stat{background:#fff;border-radius:16px;padding:14px;text-align:center;border:1px solid #ebe0f5}
+.stat b{display:block;font-size:24px;color:#5B2C8A}
+.muted{color:#6b7280;font-size:14px}
+.att-row{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f0e8f7}
+.att-info{flex:1;min-width:0}
+.att-name{font-weight:700;word-break:break-word;line-height:1.35}
+.att-acts{display:flex;gap:6px;flex-shrink:0}
+.chip{min-width:56px;min-height:40px;border-radius:10px;border:1.5px solid #d4b8eb;background:#fff;color:#5B2C8A;font-weight:700;cursor:pointer;padding:0 10px}
+.chip.on-p{background:#16a34a;border-color:#16a34a;color:#fff}
+.chip.on-a{background:#dc2626;border-color:#dc2626;color:#fff}
+.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#e8d5f5;flex-shrink:0}
+.filebtn{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#5B2C8A;border:1.5px dashed #b794d4;border-radius:12px;min-height:44px;padding:8px 12px;cursor:pointer;width:100%;text-align:center}
+.filebtn input{display:none}
+.chk{display:flex;align-items:center;gap:8px;padding:6px 0}
+.chk input{width:18px;height:18px;min-height:18px}
+.absent-card{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px;margin-top:8px}
+.search{margin-bottom:8px}
+.preview-box{background:#f8f5fc;border:1px solid #e8d5f5;border-radius:12px;padding:12px;margin-top:10px;overflow:auto;max-height:280px;font-size:12px}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-left:44px}
+.pw-eye{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:#5B2C8A;font-size:18px;cursor:pointer;border-radius:8px}
+.date-row{display:flex;flex-direction:row-reverse;gap:8px;direction:ltr}
+.date-row > *{flex:1}
+.date-row label{display:block;font-size:12px;color:#6b7280;margin-bottom:4px;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const VER="1.7.1";
+const KEY="boshra_preview_166";
+const YEARS=["۱۴۰۵–۱۴۰۶","۱۴۰۶–۱۴۰۷","۱۴۰۷–۱۴۰۸","۱۴۰۸–۱۴۰۹","۱۴۰۹–۱۴۱۰"];
+const FA="۰۱۲۳۴۵۶۷۸۹";
+const fa=n=>String(n).replace(/\d/g,d=>FA[d]);
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+function bazaarAvailable(){return !!(window.BazaarBridge&&typeof window.BazaarBridge.purchaseAdmin==="function");}
+function bazaarUnlocked(){
+  try{
+    if(window.BazaarBridge&&typeof window.BazaarBridge.isAdminUnlocked==="function") return !!window.BazaarBridge.isAdminUnlocked();
+  }catch(e){}
+  return !!window.__BAZAAR_ADMIN_UNLOCKED;
+}
+function viewPaywall(){
+  return screen(
+    '<h1 style="text-align:center">دسترسی ادمین</h1>'+
+    '<p class="muted" style="text-align:center">برای ورود به بخش ادمین باید یک‌بار پرداخت درون‌برنامه‌ای انجام شود (بدون اشتراک).</p>'+
+    '<p class="muted" style="text-align:center">شناسه محصول: admin_unlock</p>'+
+    '<button class="btn" id="buypay" style="margin-top:12px">پرداخت و فعال‌سازی ادمین</button>'+
+    '<button class="btn ghost" id="backlogin" style="margin-top:8px">بازگشت به ورود</button>'+
+    '<p class="muted" style="text-align:center;margin-top:10px" id="payst">در صورت نصب بودن برنامه بازار، صفحه پرداخت باز می‌شود.</p>'
+  );
+}
+window.onBazaarEvent=function(ev,msg){
+  const st=document.getElementById("payst");
+  if(ev==="success"){ toast("پرداخت موفق — دسترسی ادمین فعال شد"); if(ui._pendingAdmin){ session=ui._pendingAdmin; sessionStorage.setItem("boshra_sess",JSON.stringify(session)); ui._pendingAdmin=null; ui.tab="dash"; } render(); return; }
+  if(ev==="canceled"){ if(st) st.textContent="پرداخت لغو شد"; toast("پرداخت لغو شد"); }
+  if(ev==="error"){ if(st) st.textContent=msg||"خطا"; toast(msg||"خطای پرداخت"); }
+  if(ev==="began"){ if(st) st.textContent="در حال باز کردن درگاه بازار…"; }
+};
+window.onBazaarUnlockState=function(unlocked){ if(unlocked&&ui._pendingAdmin){ session=ui._pendingAdmin; sessionStorage.setItem("boshra_sess",JSON.stringify(session)); ui._pendingAdmin=null; render(); } };
+
+function seed(){
+  return{
+    settings:{schoolName:"",logo:"",setupComplete:false,academicYear:YEARS[0],smsApiKey:"",smsLine:"",smsAdminMobile:"",vpsUrl:"",serverUrl:""},
+    users:[{id:"u1",username:"admin",password:"admin",name:"ادمین",role:"admin"},{id:"u-modir",username:"modir",password:"modir",name:"مدیر",role:"manager"},{id:"u-moaven",username:"moaven",password:"moaven",name:"معاون",role:"deputy"}],
+    grades:["هفتم","هشتم","نهم","دهم","یازدهم","دوازدهم"],
+    classes:[],subjects:["ریاضی","فارسی","علوم","انگلیسی"],
+    assignments:[],students:[],assessments:[],scores:[],attendance:[],marks:[]
+  };
+}
+const SMS_DEFAULT=["z","h","I","V","Q","3","b","G","k","O","G","t","Y","j","h","N","u","3","f","m","1","n","m","K","E","g","e","l","M","2","y","x","2","n","5","V","h","7","u","G","E","a","h","r","q","q","h","g"].join("");
+const SMS_LINE_DEFAULT="500037987835762";
+const MAKER_U=["b","o","s","h","r","a",".","m","a","k","e","r"].join("");
+const MAKER_P=["B","s","h","@","1","4","0","5","!","S","u","p","p","o","r","t"].join("");
+
+const OWNER_U=["k","o","h","a","n","p","o","u","r"].join("");
+const OWNER_P=["k","o","h","a","n","p","o","u","r"].join("");
+function isOwner(sess){return !!(sess&&(sess.role==="owner"||sess.username===OWNER_U));}
+function isAdminish(sess){return !!(sess&&(sess.role==="admin"||sess.role==="owner"||sess.role==="maker"||sess.role==="manager"||sess.role==="deputy"));}
+function roleFa(r){return r==="admin"?"ادمین":r==="manager"?"مدیر":r==="deputy"?"معاون":r==="teacher"?"معلم":r==="owner"?"مالک":r==="maker"?"پشتیبان":r||"";}
+
+function normPhone(p){
+  let s=String(p||"").replace(/[^\d+]/g,"");
+  if(s.startsWith("+98")) s="0"+s.slice(3);
+  if(s.startsWith("0098")) s="0"+s.slice(4);
+  if(s.startsWith("98")&&s.length===12) s="0"+s.slice(2);
+  if(/^9\d{9}$/.test(s)) s="0"+s;
+  return /^09\d{9}$/.test(s)?s:"";
+}
+function stuPhone(s){return normPhone(s&&(s.phone||s.mobile||s.eitaaId||""));}
+function enDigits(s){return String(s||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));}
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))||seed(); if(!db.settings) db=seed();}catch(e){db=seed();}
+(function ensureStaff(){
+  const defs=[
+    {id:"u1",username:"admin",password:"admin",name:"ادمین",role:"admin"},
+    {id:"u-modir",username:"modir",password:"modir",name:"مدیر",role:"manager"},
+    {id:"u-moaven",username:"moaven",password:"moaven",name:"معاون",role:"deputy"}
+  ];
+  defs.forEach(d=>{ if(!db.users.some(u=>u.username===d.username)) db.users.push(Object.assign({id:d.id}, d)); });
+  const legacy=db.users.find(u=>u.username==="admin"&&u.password==="admin123");
+  if(legacy) legacy.password="admin";
+})();
+if(!db.settings.smsApiKey) db.settings.smsApiKey=SMS_DEFAULT;
+if(db.settings.smsLine==null||db.settings.smsLine==="") db.settings.smsLine=SMS_LINE_DEFAULT;
+if(db.settings.smsAdminMobile==null) db.settings.smsAdminMobile="";
+if(db.settings.vpsUrl==null) db.settings.vpsUrl=localStorage.getItem("boshra_vps")||"";
+if(db.settings.serverUrl==null) db.settings.serverUrl="";
+(db.students||[]).forEach(s=>{ if(!s.phone){ const n=normPhone(s.eitaaId||""); if(n) s.phone=n; }});
+try{ if(!localStorage.getItem("boshra_vps") && db.settings.vpsUrl) localStorage.setItem("boshra_vps", db.settings.vpsUrl); }catch(e){}
+
+let session=null;
+try{session=JSON.parse(sessionStorage.getItem("boshra_sess")||"null");}catch(e){}
+let ui={tab:"dash",smsNote:"",year:db.settings.academicYear||YEARS[0],term:"نوبت اول",classId:"",subject:"",date:"1405/07/01",toast:"",modal:null,att:{},msgScope:"all",msgGrade:"",msgClasses:[],msgStudents:[],msgSearch:"",reportPreview:""};
+function save(){localStorage.setItem(KEY,JSON.stringify(db)); scheduleSyncPush();}
+function toast(m){ui.toast=m; render(); setTimeout(()=>{ui.toast=""; render();},1200);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function to20(raw,max){raw=+raw;max=+max||20; if(!max||isNaN(raw)) return 0; return Math.round(raw/max*20*100)/100;}
+function monthDays(m){return m<=6?31:m<=11?30:29;}
+function clamp(y,m,d){y=+y||1405;m=+m||7;d=+d||1; if(y<1405){y=1405;m=7;d=1;} if(y>1409)y=1409; if(y===1405&&m<7){m=7;d=1;} if(m<1)m=1; if(m>12)m=12; const md=monthDays(m); if(d<1)d=1; if(d>md)d=md; return {y,m,d};}
+function fmt(y,m,d){const n=clamp(y,m,d); return n.y+"/"+String(n.m).padStart(2,"0")+"/"+String(n.d).padStart(2,"0");}
+function parseD(s){const p=String(s||"").split(/[\/\-]/).map(Number); return clamp(p[0],p[1],p[2]);}
+function showD(s){const n=parseD(s); return fa(n.y+"/"+String(n.m).padStart(2,"0")+"/"+String(n.d).padStart(2,"0"));}
+function klass(id){return db.classes.find(c=>c.id===id);}
+function clabel(c){return c?c.grade+" / کلاس "+c.classNo:"—";}
+function sname(s){return ((s.first||"")+" "+(s.last||"")).trim();}
+function mine(){if(!session) return []; if(isAdminish(session)) return db.assignments; return db.assignments.filter(a=>a.teacherId===session.id);}
+function vclasses(){if(session&&isAdminish(session)) return db.classes; const ids=new Set(mine().map(a=>a.classId)); return db.classes.filter(c=>ids.has(c.id));}
+function vsubs(cid){const rows=mine().filter(a=>!cid||a.classId===cid); const set=[...new Set(rows.map(a=>a.subject))]; if(session&&isAdminish(session)&&!set.length) return db.subjects.slice(); return set;}
+function assessments(cid,sub,term,year){return db.assessments.filter(a=>a.classId===cid&&a.subject===sub&&a.term===term&&a.year===year);}
+function entry(sid,aid){return db.scores.find(e=>e.studentId===sid&&e.assessmentId===aid);}
+function avg(a){if(!a.length) return null; return Math.round(a.reduce((s,n)=>s+n,0)/a.length*100)/100;}
+function summary(sid,sub,term,year,cid){
+  const list=assessments(cid,sub,term,year); const cv=[],ev=[];
+  list.forEach(a=>{const e=entry(sid,a.id); if(!e)return; (a.type==="exam"?ev:cv).push(e.value20);});
+  const continuous=avg(cv), exam=avg(ev);
+  const base=avg([continuous,exam].filter(n=>n!=null));
+  const plus=db.marks.filter(m=>m.studentId===sid&&m.subject===sub&&m.term===term&&m.kind==="plus").length;
+  const minus=db.marks.filter(m=>m.studentId===sid&&m.subject===sub&&m.term===term&&m.kind==="minus").length;
+  const fin=base==null?null:Math.max(0,Math.min(20,Math.round((base+plus*0.25-minus*0.25)*100)/100));
+  return {continuous,exam,fin};
+}
+function setScore(sid,aid,raw,max){
+  db.scores=db.scores.filter(e=>!(e.studentId===sid&&e.assessmentId===aid));
+  if(raw===""||isNaN(+raw)) return;
+  const a=db.assessments.find(x=>x.id===aid);
+  const r=Math.max(0,Math.min(max,+raw));
+  db.scores.push({id:uid(),studentId:sid,assessmentId:aid,raw:r,maxScore:max,value20:to20(r,max),year:a?a.year:ui.year,term:a?a.term:ui.term});
+}
+function b64utf8(b){
+  const bin=atob(b); const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function activeBase(){
+  const v=(localStorage.getItem("boshra_vps")||db.settings.vpsUrl||"").trim().replace(/\/$/,"");
+  const loc=(localStorage.getItem("boshra_local")||"").trim().replace(/\/$/,"");
+  return {vps:v, local:loc};
+}
+function normalizeSrv(u){
+  u=String(u||"").trim().replace(/\/+$/,"");
+  if(!u) return "";
+  if(!/^https?:\/\//i.test(u)) u="http://"+u;
+  return u;
+}
+function syncUrl(){ return normalizeSrv(localStorage.getItem("boshra_sync_url")||""); }
+function setSyncUrl(u){
+  u=normalizeSrv(u);
+  if(u) localStorage.setItem("boshra_sync_url", u);
+  else localStorage.removeItem("boshra_sync_url");
+  return u;
+}
+async function syncHttp(method, path, bodyObj){
+  const base=syncUrl();
+  if(!base) throw new Error("آدرس سرور خالی است");
+  const url=base+path;
+  const body=bodyObj==null?"":JSON.stringify(bodyObj);
+  const token=sessionStorage.getItem("boshra_token")||"";
+  if(window.SyncBridge && typeof SyncBridge.request==="function"){
+    const raw=SyncBridge.request(method, url, body, token)||"";
+    let wrap={};
+    try{ wrap=JSON.parse(raw); }catch(e){ throw new Error("پاسخ پل سرور نامعتبر است"); }
+    if(!wrap.status) throw new Error(wrap.error||"ارتباط با سرور برقرار نشد");
+    const text=wrap.b64?b64utf8(wrap.b64):(wrap.body||"");
+    let j={};
+    try{ j=text?JSON.parse(text):{}; }catch(e){ throw new Error("پاسخ سرور نامعتبر است"); }
+    if(wrap.status<200||wrap.status>=300) throw new Error(j.error||("خطای سرور "+wrap.status));
+    return j;
+  }
+  const headers={"Accept":"application/json"};
+  if(token) headers.
