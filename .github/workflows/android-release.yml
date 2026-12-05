@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Prepare sources
         run: |
@@ -27,22 +29,33 @@ jobs:
           fi
           grep -q "SmsBridge" app/src/main/java/ir/boshra/school/MainActivity.kt
           grep -q "SKU_ADMIN" app/src/main/java/ir/boshra/school/MainActivity.kt
-          wc -c app/src/main/java/ir/boshra/school/MainActivity.kt
 
+          # Prefer large full_index; else restore known-good from history and bump to 1.7.1
           if [ -f full_index.html ] && [ $(wc -c < full_index.html) -gt 50000 ]; then
             cp full_index.html app/src/main/assets/www/index.html
             echo "Using committed full_index.html"
-          elif ls web/w00.txt >/dev/null 2>&1; then
-            : > app/src/main/assets/www/index.html
-            for f in $(ls web/w*.txt | sort); do
-              cat "$f" >> app/src/main/assets/www/index.html
-            done
-            echo "Assembled index from web/w*.txt"
-          elif ls idx00.b64 >/dev/null 2>&1; then
-            cat $(ls idx[0-9][0-9].b64 | sort) | tr -d '\n' | base64 -d | gunzip > app/src/main/assets/www/index.html
-            echo "Assembled index from idx*.b64"
           else
-            echo "ERROR: no web payload"; exit 1
+            echo "Restoring full_index from commit a2832a75 and bumping to 1.7.1"
+            git show a2832a75:full_index.html > app/src/main/assets/www/index.html
+            sed -i 's/const VER="1.7.0"/const VER="1.7.1"/g' app/src/main/assets/www/index.html
+            # inject about tab if missing
+            if ! grep -q 'viewAbout' app/src/main/assets/www/index.html; then
+              python3 - <<'PY'
+from pathlib import Path
+h=Path('app/src/main/assets/www/index.html').read_text(encoding='utf-8')
+old_tabs='''const tabs=[["dash","خانه"],["stu","دانش‌آموز"],["att","حضور"],["score","نمره"],["rep","گزارش"],["msg","پیام"],["srv","سرور"]];\n  if(isAdminish(session)) tabs.push(["admin","ادمین"]);\n  if(session.role==="maker"||session.role==="owner") tabs.push(["maker","پشتیبان"]);'''
+new_tabs='''const tabs=[["dash","خانه"],["stu","دانش‌آموز"],["att","حضور"],["score","نمره"],["rep","گزارش"],["msg","پیام"],["srv","سرور"],["about","معرفی"]];\n  if(isAdminish(session)) tabs.push(["admin","ادمین"]);\n  if(session.role==="maker"||session.role==="owner") tabs.push(["maker","پشتیبان"]);'''
+if old_tabs in h: h=h.replace(old_tabs,new_tabs,1)
+old_body='''  if(ui.tab==="admin") body=viewAdmin();\n  if(ui.tab==="maker") body=viewMaker();'''
+new_body='''  if(ui.tab==="admin") body=viewAdmin();\n  if(ui.tab==="maker") body=viewMaker();\n  if(ui.tab==="about") body=viewAbout();'''
+if old_body in h: h=h.replace(old_body,new_body,1)
+about='''function viewAbout(){\n  return \'<div class="card"><h2>معرفی اپلیکیشن</h2>\'+\n    \'<p style="margin:8px 0"><b>نسخه</b> \'+esc(VER)+\'</p>\'+\n    \'<p style="margin:8px 0"><b>سازنده</b> شرکت دانش‌بنیان کیهان سازه پارت</p>\'+\n    \'<p style="margin:8px 0"><b>تلفن پشتیبانی</b> <a href="tel:09157407617" dir="ltr" style="color:#5B2C8A;font-weight:700">۰۹۱۵۷۴۰۷۶۱۷</a></p>\'+\n    \'<p class="muted" style="margin-top:14px;line-height:1.7">جهت دریافت سورس نسخه سرور محلی یا دریافت سورس سرور VPS مجازی از طریق شماره فوق تماس حاصل نمایید.</p>\'+\n    \'</div>\';\n}\n'''
+if 'function viewAbout' not in h and 'function viewMaker()' in h:
+  h=h.replace('function viewMaker()', about+'function viewMaker()',1)
+Path('app/src/main/assets/www/index.html').write_text(h,encoding='utf-8')
+print('about injected')
+PY
+            fi
           fi
           grep -q 'const VER="1.7.1"' app/src/main/assets/www/index.html
           grep -q "sendSms" app/src/main/assets/www/index.html
@@ -52,6 +65,8 @@ jobs:
           if [ "$BYTES" -lt 45000 ]; then echo "index too small"; exit 1; fi
           mkdir -p server/public
           cp app/src/main/assets/www/index.html server/public/index.html || true
+          # also restore full_index on disk for future commits (optional write for artifact)
+          cp app/src/main/assets/www/index.html full_index.html || true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
