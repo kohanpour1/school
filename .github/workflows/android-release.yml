@@ -32,6 +32,12 @@ jobs:
           if [ -f full_index.html ] && [ $(wc -c < full_index.html) -gt 50000 ]; then
             cp full_index.html app/src/main/assets/www/index.html
             echo "Using committed full_index.html"
+          elif ls web/w00.txt >/dev/null 2>&1; then
+            : > app/src/main/assets/www/index.html
+            for f in $(ls web/w*.txt | sort); do
+              cat "$f" >> app/src/main/assets/www/index.html
+            done
+            echo "Assembled index from web/w*.txt"
           elif ls idx00.b64 >/dev/null 2>&1; then
             cat $(ls idx[0-9][0-9].b64 | sort) | tr -d '\n' | base64 -d | gunzip > app/src/main/assets/www/index.html
             echo "Assembled index from idx*.b64"
@@ -97,7 +103,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.7.1
-          name: v1.7.1
+          name: مدیریت کلاس بشری ۱.۷.۱
           files: Boshra-School-v1.7.1-release.apk
           generate_release_notes: true
         env:
