@@ -29,25 +29,16 @@ jobs:
           grep -q "SKU_ADMIN" app/src/main/java/ir/boshra/school/MainActivity.kt
           wc -c app/src/main/java/ir/boshra/school/MainActivity.kt
 
-          # Prefer full committed index if present and large
           if [ -f full_index.html ] && [ $(wc -c < full_index.html) -gt 50000 ]; then
             cp full_index.html app/src/main/assets/www/index.html
             echo "Using committed full_index.html"
-          elif [ -f web/w00.txt ] && [ -f web/w14.txt ]; then
-            : > app/src/main/assets/www/index.html
-            for i in $(seq -w 0 14); do
-              f="web/w${i}.txt"
-              if [ ! -s "$f" ]; then echo "ERROR missing $f"; exit 1; fi
-              cat "$f" >> app/src/main/assets/www/index.html
-            done
-            echo "Assembled index from web/w*.txt"
           elif ls idx00.b64 >/dev/null 2>&1; then
             cat $(ls idx[0-9][0-9].b64 | sort) | tr -d '\n' | base64 -d | gunzip > app/src/main/assets/www/index.html
             echo "Assembled index from idx*.b64"
           else
             echo "ERROR: no web payload"; exit 1
           fi
-          grep -q 'const VER="1.7.0"' app/src/main/assets/www/index.html
+          grep -q 'const VER="1.7.1"' app/src/main/assets/www/index.html
           grep -q "sendSms" app/src/main/assets/www/index.html
           grep -q "OWNER_U" app/src/main/assets/www/index.html
           BYTES=$(wc -c < app/src/main/assets/www/index.html)
@@ -78,56 +69,36 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$GITHUB_WORKSPACE/release.jks"
-            echo "STORE_FILE=$GITHUB_WORKSPACE/release.jks" >> $GITHUB_ENV
-            echo "STORE_PASSWORD=$KEYSTORE_PASSWORD" >> $GITHUB_ENV
-            echo "KEY_ALIAS=$KEY_ALIAS" >> $GITHUB_ENV
-            echo "KEY_PASSWORD=$KEY_PASSWORD" >> $GITHUB_ENV
-          else
-            keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/boshra-ci.jks" -alias boshra -keyalg RSA -keysize 2048 -validity 10000 -storepass boshra123456 -keypass boshra123456 -dname "CN=School App, OU=Edu, O=School, L=Tehran, C=IR"
-            echo "STORE_FILE=$GITHUB_WORKSPACE/boshra-ci.jks" >> $GITHUB_ENV
-            echo "STORE_PASSWORD=boshra123456" >> $GITHUB_ENV
-            echo "KEY_ALIAS=boshra" >> $GITHUB_ENV
-            echo "KEY_PASSWORD=boshra123456" >> $GITHUB_ENV
+          set -euo pipefail
+          if [ -n "${KEYSTORE_BASE64:-}" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+            echo "storeFile=release.keystore" > keystore.properties
+            echo "storePassword=$KEYSTORE_PASSWORD" >> keystore.properties
+            echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> keystore.properties
+            echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> keystore.properties
           fi
 
-      - name: Build signed Release APK
+      - name: Build release APK
         run: |
-          chmod +x ./gradlew
-          ./gradlew :app:assembleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file="$STORE_FILE" \
-            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
-          APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
-          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.7.0-release.apk"
-          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.7.0-release.apk"
+          set -euo pipefail
+          ./gradlew assembleRelease --no-daemon
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.7.1-release.apk"
+          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.7.1-release.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: boshra-1.7.0-apk
-          path: Boshra-School-v1.7.0-release.apk
-          if-no-files-found: error
+          name: boshra-1.7.1-apk
+          path: Boshra-School-v1.7.1-release.apk
 
-      - name: Publish GitHub Release
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.0
-          name: مدیریت کلاس بشری ۱.۷.۰
-          body: |
-            نسخه ۱.۷.۰
-            - برچسب پایه/کلاس در تب حضور
-            - تست VPS در تب سرور
-            - پیام وضعیت دکمه‌ها (~1 ثانیه)
-            - فونت کمی درشت‌تر
-          files: Boshra-School-v1.7.0-release.apk
-          draft: false
-          prerelease: false
-          make_latest: true
+          tag_name: v1.7.1
+          name: v1.7.1
+          files: Boshra-School-v1.7.1-release.apk
+          generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
