@@ -7,16 +7,16 @@
 <title>مدیریت کلاس بشری</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#f6f1fb;color:#1f1235;font-family:Tahoma,Arial,sans-serif;font-size:17px;overflow-y:auto;scroll-padding-bottom:calc(var(--kb,0px) + 96px)}
-button,select,input,textarea{font-family:inherit;font-size:17px}
+html,body{margin:0;background:#f6f1fb;color:#1f1235;font-family:Tahoma,Arial,sans-serif;font-size:18px;line-height:1.55;overflow-y:auto;scroll-padding-bottom:calc(var(--kb,0px) + 96px)}
+button,select,input,textarea{font-family:inherit;font-size:18px}
 .wrap{max-width:720px;margin:auto;padding:12px;padding-bottom:calc(var(--kb,0px) + 120px)}
 .card{background:#fff;border:1px solid #ebe0f5;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(91,44,138,.08);margin-bottom:12px}
-h1,h2{color:#4a2470;margin:0 0 8px;font-size:1.22rem}
+h1,h2{color:#4a2470;margin:0 0 10px;font-size:1.35rem;font-weight:700}
 .btn{background:#5B2C8A;color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 14px;font-weight:700;width:100%;cursor:pointer}
 .btn.sm{width:auto;min-height:38px;padding:0 12px;font-size:14px}
 .ghost{background:#fff;color:#5B2C8A;border:1.5px solid #d4b8eb}
 .danger{color:#b91c1c;background:none;border:0;cursor:pointer;font-size:14px}
-label{display:block;font-size:13px;font-weight:700;color:#5B2C8A;margin:8px 0 4px}
+label{display:block;font-size:15px;font-weight:700;color:#5B2C8A;margin:10px 0 6px}
 input,select,textarea{width:100%;min-height:44px;border:1.5px solid #d4b8eb;border-radius:12px;padding:8px 12px;background:#fff;scroll-margin-top:80px;scroll-margin-bottom:calc(var(--kb,0px) + 48px);font-family:Tahoma,Arial,sans-serif}
 header{background:#5B2C8A;color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top, 0px)}
 .hdr{display:flex;justify-content:space-between;padding:4px 12px 8px;max-width:720px;margin:auto;align-items:flex-start;gap:8px}
@@ -60,7 +60,7 @@ td{padding:8px;text-align:center;border-bottom:1px solid #f3e8fb}
 <body>
 <div id="app"></div>
 <script>
-const VER="1.7.0";
+const VER="1.7.3";
 const KEY="boshra_preview_166";
 const YEARS=["۱۴۰۵–۱۴۰۶","۱۴۰۶–۱۴۰۷","۱۴۰۷–۱۴۰۸","۱۴۰۸–۱۴۰۹","۱۴۰۹–۱۴۱۰"];
 const FA="۰۱۲۳۴۵۶۷۸۹";
@@ -508,7 +508,7 @@ function render(){
     };
     return;
   }
-  const tabs=[["dash","خانه"],["stu","دانش‌آموز"],["att","حضور"],["score","نمره"],["rep","گزارش"],["msg","پیام"],["srv","سرور"]];
+  const tabs=[["dash","خانه"],["stu","دانش‌آموز"],["att","حضور"],["score","نمره"],["rep","گزارش"],["msg","پیام"],["srv","سرور"],["about","معرفی"]];
   if(isAdminish(session)) tabs.push(["admin","ادمین"]);
   if(session.role==="maker"||session.role==="owner") tabs.push(["maker","پشتیبان"]);
   const classes=vclasses();
@@ -523,6 +523,7 @@ function render(){
   if(ui.tab==="rep") body=viewRep();
   if(ui.tab==="msg") body=viewMsg();
   if(ui.tab==="srv") body=viewSrv();
+  if(ui.tab==="about") body=viewAbout();
   if(ui.tab==="admin") body=viewAdmin();
   if(ui.tab==="maker") body=viewMaker();
   root.innerHTML=
@@ -672,6 +673,15 @@ function viewSrv(){
     '<button class="btn ghost" id="saveLoc" style="margin-top:8px">ذخیره سرور محلی</button>'+
     '<button class="btn" id="pingSrv" style="margin-top:8px">آزمایش اتصال</button>'+
     '<p class="muted" id="srvStat" style="margin-top:8px"></p></div>';
+}
+
+function viewAbout(){
+  return '<div class="card"><h2>معرفی اپلیکیشن</h2>'+
+    '<p style="margin:10px 0;line-height:1.6"><b>نسخه اپلیکیشن</b> '+esc(VER)+'</p>'+
+    '<p style="margin:10px 0;line-height:1.6"><b>سازنده</b> شرکت دانش‌بنیان کیهان سازه پارت</p>'+
+    '<p style="margin:10px 0;line-height:1.6"><b>تلفن پشتیبانی</b> <a href="tel:09157407617" dir="ltr" style="color:#5B2C8A;font-weight:700;font-size:18px">۰۹۱۵۷۴۰۷۶۱۷</a></p>'+
+    '<p class="muted" style="margin-top:18px;line-height:1.7">جهت دریافت سورس نسخه سرور محلی یا دریافت سورس سرور VPS مجازی از طریق شماره فوق تماس حاصل نمایید.</p>'+
+    '</div>';
 }
 function viewMaker(){
   if(session.role!=="maker"&&session.role!=="owner") return "";

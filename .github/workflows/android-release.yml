@@ -36,11 +36,11 @@ jobs:
           else
             echo "Restoring full_index from a2832a75 and bump VER"
             git show a2832a75:full_index.html > app/src/main/assets/www/index.html
-            sed -i 's/const VER="1.7.0"/const VER="1.7.2"/g' app/src/main/assets/www/index.html
-            sed -i 's/const VER="1.7.1"/const VER="1.7.2"/g' app/src/main/assets/www/index.html
-            sed -i 's/const VER="1.6.[0-9]"/const VER="1.7.2"/g' app/src/main/assets/www/index.html
+            sed -i 's/const VER="1.7.0"/const VER="1.7.3"/g' app/src/main/assets/www/index.html
+            sed -i 's/const VER="1.7.1"/const VER="1.7.3"/g' app/src/main/assets/www/index.html
+            sed -i 's/const VER="1.6.[0-9]"/const VER="1.7.3"/g' app/src/main/assets/www/index.html
           fi
-          grep -q 'const VER="1.7.2"' app/src/main/assets/www/index.html
+          grep -q 'const VER="1.7.3"' app/src/main/assets/www/index.html
           grep -q "sendSms" app/src/main/assets/www/index.html
           grep -q "OWNER_U" app/src/main/assets/www/index.html
           BYTES=$(wc -c < app/src/main/assets/www/index.html)
@@ -108,27 +108,27 @@ jobs:
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK" || \
             jarsigner -verify -verbose -certs "$APK" || \
             echo "WARNING: could not run apksigner, continuing"
-          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.7.2-release.apk"
-          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.7.2-release.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/Boshra-School-v1.7.3-release.apk"
+          ls -lh "$GITHUB_WORKSPACE/Boshra-School-v1.7.3-release.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: boshra-1.7.2-apk
-          path: Boshra-School-v1.7.2-release.apk
+          name: boshra-1.7.3-apk
+          path: Boshra-School-v1.7.3-release.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.2
-          name: مدیریت کلاس بشری ۱.۷.۲
+          tag_name: v1.7.3
+          name: مدیریت کلاس بشری ۱.۷.۳
           body: |
-            نسخه ۱.۷.۲
+            نسخه ۱.۷.۳
             - رفع خطای نصب پکیج (امضای صحیح APK)
             - همگام‌سازی سرور محلی/VPS
             - نسخه مشترک داده ادمین و معلم
-          files: Boshra-School-v1.7.2-release.apk
+          files: Boshra-School-v1.7.3-release.apk
           draft: false
           prerelease: false
           make_latest: true
