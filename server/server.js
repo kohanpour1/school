@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 3000;
 const www = path.join(__dirname, "public");
 const dataDir = path.join(__dirname, "data");
 const dataFile = path.join(dataDir, "school.json");
-const VERSION = "1.7.0";
+const VERSION = "1.7.3";
 
 function seedDb() {
   return {
@@ -210,13 +210,14 @@ function statusHtml(ips) {
 <meta name="theme-color" content="#5B2C8A"/>
 <title>سرور</title>
 <style>
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f6f1fb;color:#1f1235}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f6f1fb;color:#1f1235;font-size:18px;line-height:1.55}
 .hdr{background:#5B2C8A;color:#fff;padding:24px 16px;text-align:center}
 .card{max-width:480px;margin:20px auto;background:#fff;border-radius:16px;padding:20px;border:1px solid #ebe0f5}
 h2{color:#4a2470;margin:0 0 12px;font-size:16px}
 .linkbox{background:#f6f1fb;border:1px solid #d9c7ec;border-radius:12px;padding:14px;margin:10px 0;direction:ltr;text-align:left;font-weight:700}
 .linkbox a{color:#5B2C8A;text-decoration:none}
 .btn{display:block;background:#5B2C8A;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:12px;margin-top:12px;font-weight:700}
+.muted{color:#6b7280;font-size:15px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -226,6 +227,12 @@ h2{color:#4a2470;margin:0 0 12px;font-size:16px}
   ${links}
   <div class="linkbox"><a href="http://127.0.0.1:${PORT}/">http://127.0.0.1:${PORT}</a></div>
   <a class="btn" href="/app">باز کردن برنامه</a>
+</div>
+<div class="card">
+  <h2>معرفی</h2>
+  <p class="muted">نسخه ۱.۷.۳</p>
+  <p class="muted">سازنده: شرکت دانش‌بنیان کیهان سازه پارت</p>
+  <p class="muted">پشتیبانی: <a href="tel:09157407617" dir="ltr" style="color:#5B2C8A;font-weight:700">۰۹۱۵۷۴۰۷۶۱۷</a></p>
 </div>
 </body>
 </html>`;
